@@ -18,7 +18,7 @@ execFileSync('bash',['-e',path.join(B,'bau.sh')],{stdio:'inherit'});
 
 // 2. Einsortieren. Was im Hauptordner von dist liegt, bekommt hier seinen Platz
 const ORDNER={'regeln.js':'regeln','karten.js':'karten','motive.js':'karten','karten.css':'karten','gegner.js':'gegner','holz.js':'grafik','effekte.js':'grafik','spiel.js':'oberflaeche','stil.css':'oberflaeche','schluss.css':'oberflaeche'};
-const BLEIBT=['figuren','orte','ton','grafik','packs','menue','karten','druck'],umzug={};
+const BLEIBT=['gegner','figuren','orte','ton','grafik','packs','menue','karten','druck'],umzug={};
 for(const n of fs.readdirSync(D)){
  if(n=='index.html'||BLEIBT.includes(n))continue;
  if(!ORDNER[n])raus(`${n} ist neu und hat noch keinen Platz, bitte in ORDNER eintragen.`);
@@ -34,7 +34,7 @@ for(const[a,b]of Object.entries(umzug))h=h.replaceAll(`"${a}"`,`"${b}"`);
 h=h.replace(/>\s*<\/script>/g,'></script>').replace(/"><link /g,'">\n<link ');
 const setze=(a,b)=>{const n=typeof a=='string'?h.split(a).length-1:(h.match(a)||[]).length;if(n!=1)raus(`${a} kommt in index.html ${n}-mal vor.`);h=h.replace(a,()=>b)};
 setze(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>/,'<link rel="stylesheet" href="schriften/schriften.css">');
-setze('\n</head>','\n<link rel="stylesheet" href="geraet/zwei.css">\n<script src="geraet/speicher.js"></script>\n<script src="geraet/pad.js"></script>\n</head>');
+setze('</head>','\n<link rel="stylesheet" href="geraet/zwei.css">\n<script src="geraet/speicher.js"></script>\n<script src="geraet/pad.js"></script>\n<script src="geraet/altschrift.js"></script>\n</head>');
 setze('</body>','<script src="geraet/zwei.js"></script>\n</body>');
 fs.writeFileSync(path.join(D,'index.html'),h);
 for(const m of h.matchAll(/(?:src|href)="([^"]+)"/g))if(!fs.existsSync(path.join(D,m[1]))&&!fs.existsSync(path.join(ZIEL,m[1])))raus(`index.html lädt ${m[1]}, das gibt es nicht.`);

@@ -1,7 +1,7 @@
 // ===== Ton: Geräusche, Musik und Wetter =====
 // ton(name, x)            Geräusch spielen
 // musik(ort)              Musik und Wetter des Orts, weich überblendet. musik(null) = aus
-// musikLage({leben, gegner}) Anteile 0 bis 1. Wird es für einen von beiden eng, kommen Trommeln und Chor dazu
+// musikLage({leben, gegner}) Anteile 0 bis 1. Wird es für einen von beiden eng, kommen Pauken, Blech und Geigen dazu
 // tonSetze({ton, musik})  beides getrennt an (1) oder aus (0)
 // Jede Datei liegt als MP3 neben diesem Skript. Fehlt eine, spielt der gebaute Klang.
 var ton, musik, musikLage, tonSetze;
@@ -29,11 +29,11 @@ const DATEI = {
   'ruf-meiler': [['ruf-meiler'], .85]};
 
 // Schleifenlänge der Musik in Sekunden. Die Datei läuft 0,4 s länger, damit der Sprung nie zu hören ist.
-const LAENGE = {titel: 49.09094, kraehe: 34.28571, wolf: 36.45571, scheuche: 43.63638, licht: 48.81354, kroete: 48.81354,
-  spinne: 37.89475, pest: 47.21312, hirsch: 41.14287, ritter: 40, ratten: 36.92308, keiler: 36.92308,
-  schlange: 42.98508, fledermaus: 35.55554, wurm: 49.65517, wurzel: 44.30771, glocke: 46.45162, braut: 45.71429,
-  meiler: 38.4, boss: 38.91952, boss2: 52.01004, haendler: 45.71429, rast: 55.38462, brunnen: 50.52633};
-// Zu jeder Kampfmusik m-<ort> gehört eine gleich lange Druck-Ebene d-<ort> mit Trommeln und Chor
+const LAENGE = {titel: 65.45458, kraehe: 51.42856, wolf: 54.68356, scheuche: 43.63638, licht: 48.81354, kroete: 48.81354,
+  spinne: 56.84213, pest: 47.21312, hirsch: 41.14287, ritter: 40, ratten: 36.92308, keiler: 36.92308,
+  schlange: 42.98508, fledermaus: 53.33331, wurm: 49.65517, wurzel: 44.30771, glocke: 46.45162, braut: 45.71429,
+  meiler: 57.6, boss: 58.37929, boss2: 52.01004, haendler: 45.71429, rast: 55.38462, brunnen: 50.52633};
+// Zu jeder Kampfmusik m-<ort> gehört eine gleich lange Druck-Ebene d-<ort> mit Pauken, Blech und Geigen
 const OHNEDRUCK = ['titel', 'haendler', 'rast', 'brunnen'];
 const WETTERLAENGE = 13.2;
 
@@ -52,8 +52,12 @@ const ORTE = {
 
 const geladen = {};   // Datei -> AudioBuffer, oder null wenn sie fehlt
 const laufend = {};   // Datei -> Promise
-const lade = name => laufend[name] ||= fetch(tonPfad + name + '.mp3')
-  .then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+let buendel;   // alle kurzen Geräusche in einer Datei
+const einzeln = name => fetch(tonPfad + name + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject());
+const holeKlang = name => /^[mdw]-/.test(name) ? einzeln(name)
+  : (buendel ||= fetch(tonPfad + 'klang.json').then(r => r.ok ? r.json() : {}).catch(() => ({})))
+    .then(b => b[name] ? Uint8Array.from(atob(b[name]), z => z.charCodeAt(0)).buffer : einzeln(name));
+const lade = name => laufend[name] ||= holeKlang(name)
   .then(b => new Promise((ja, nein) => ac.decodeAudioData(b, ja, nein)))
   .then(b => geladen[name] = b, () => geladen[name] = null);
 
@@ -291,15 +295,19 @@ async function wechsle(art, name, laut, dauer) {
     };
     const quellen = [schleife(d, g)];
     if (e && geladen[e]) {
-      neu.druck = ac.createGain(); neu.druck.gain.value = druck; neu.druck.connect(g);
-      quellen.push(schleife(e, neu.druck));
+      neu.druck = ac.createGain(); neu.druck.gain.value = druck * .75; neu.druck.connect(g);
+      const q = schleife(e, neu.druck);
+      quellen.push(q);
+      // je länger der Kampf dauert, desto größer wird das Orchester
+      const zeit = ac.createGain(); zeit.gain.value = 0; q.connect(zeit); zeit.connect(g);
+      zeit.gain.setValueAtTime(0, los + 20); zeit.gain.linearRampToValueAtTime(.45, los + 90);
     }
     if (art == 'musik') neu.quellen = quellen;
     neu.stopp = () => quellen.forEach(s => s.stop());
   } else if (art == 'musik') neu.stopp = gebaut(name, g);
   if (art == 'musik') raeumeAuf(name);
 }
-// Entpackte Musik braucht rund 25 MB je Ort: nur die letzten zwei behalten
+// Entpackte Musik braucht rund 30 MB je Ort: nur die letzten zwei behalten
 let zuletzt = [];
 function raeumeAuf(name) {
   zuletzt = [name, ...zuletzt.filter(x => x != name)];
@@ -320,7 +328,7 @@ musik = function (key) {
 musikLage = function ({leben = 1, gegner = 1}) {
   const eng = (x, ab, bis) => Math.max(0, Math.min(1, (ab - x) / (ab - bis)));
   druck = Math.max(eng(leben, .6, .25), .8 * eng(gegner, .55, .15));
-  if (ac && spur.musik?.druck) spur.musik.druck.gain.setTargetAtTime(druck, ac.currentTime, .6);
+  if (ac && spur.musik?.druck) spur.musik.druck.gain.setTargetAtTime(druck * .75, ac.currentTime, .6);
 };
 tonSetze = function (o) {
   an = {ton: +(o.ton ?? an.ton), musik: +(o.musik ?? an.musik)};

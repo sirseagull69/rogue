@@ -37,10 +37,18 @@ function haertenZeigen(el,c){return new Promise(fertig=>{
 // Eine unzerbrechliche Karte wird ausgespielt: Funke am Rand, wo sonst die neue Kerbe säße. el = die Karte auf dem Tisch
 function funkeZeigen(el){sfx('funke');if(!el)return;const[x,y,w,h]=mitte(el),X=x-w*.5,Y=y+h*.12;stern(X,Y,w*.5,'#ffce5c',.2,9);burst(X,Y,11,{t:'glut',c:['#ffce5c',BONE,HOT],v:380,g:760,s:7,l:.5,a0:2.2,a1:5.2});wackel(el,2.5,200)}
 // ===== Auftritt je Seltenheit: Landet eine besondere Karte auf dem Tisch, knallt es, je seltener desto mehr =====
-{const T=document.querySelector('#table'),F={2:'#8fc4ee',3:'#a765e6',4:'#ffce5c',5:'#ff3d2e',6:'#7fe0b8'};
- const auftritt=(el,k)=>{if(!el.isConnected)return;const[x,y,w,h]=mitte(el),c=F[k];ring(x,y,w*(.5+k*.09),c,.4);
+{const T=document.querySelector('#table'),F={2:'#8fc4ee',3:'#a765e6',4:'#ffce5c',5:'#ff3d2e',6:'#7fe0b8',7:'#6ff0ff'};
+ const auftritt=(el,k)=>{if(!el.isConnected)return;const[x,y,w,h]=mitte(el),c=F[k];if(k==7)k=el.classList.contains('wach')?5:4.5; // Mythisch liegt zwischen Legendär und Vermacht
+  ring(x,y,w*(.5+k*.09),c,.4);
   if(k>2)burst(x,y+h*.2,4+k*4,{t:k==6?'span':'glut',c:[c,BONE],v:w*(1.6+k*.5),g:k>4?-420:-120,s:6+k,l:.5+k*.09});
   if(k>3)stern(x,y,w*(k==5?1.35:1.1),c,.3,k==5?19:15);
   if(k>4){setTimeout(()=>ring(x,y,w*1.25,BONE,.5),110);wackel(document.querySelector('.stage'),k==5?7:4,300)}};
  if(T&&!ohneBew)new MutationObserver(L=>{for(const m of L)for(const e of m.addedNodes){const k=e.classList?.contains('sp')&&+(/ st-(\d)/.exec(e.className)?.[1]||(e.classList.contains('leg')?4:0));
   if(k>1)setTimeout(auftritt,250+[...T.children].indexOf(e)*45,e,k)}}).observe(T,{childList:true})}
+// ===== Erwachen: Eine mythische Karte zerbricht nicht, das Eis springt und sie wacht auf. el = die Karte (bekommt am Ende die Klasse wach). Das Promise endet nach dem Knall =====
+function erwachenZeigen(el){return new Promise(fertig=>{if(!el)return fertig();if(ohneBew){el.classList.add('wach');return fertig()}
+ const C=['#6ff0ff','#ffffff','#1b4fa0'],bei=(ms,f)=>setTimeout(f,ms);wackel(el,3,620);
+ for(let i=0;i<4;i++)bei(i*150,()=>{const[x,y,w,h]=mitte(el);burst(x+(i%2?1:-1)*w*.4,y+(i-1.5)*h*.25,4+i*2,{c:C,v:w*1.6,s:6,l:.5})});
+ bei(640,()=>{const[x,y,w]=mitte(el);el.classList.add('wach');stern(x,y,w*1.5,'#ffffff',.34,21);ring(x,y,w*1.1,'#6ff0ff',.5);bei(120,()=>ring(x,y,w*1.5,'#ffffff',.5));burst(x,y,30,{c:C,v:w*5,s:13,l:.9});burst(x,y,14,{t:'glut',c:C,v:w*2.4,g:-260,s:9,l:1});
+  wackel(document.querySelector('.stage'),8,380);el.animate([{transform:'scale(1)'},{transform:'scale(1.24) rotate(-2deg)',offset:.3},{transform:'scale(.98)',offset:.7},{transform:'scale(1)'}],{duration:460,easing:'ease-out',composite:'add'})});
+ bei(1150,fertig)})}

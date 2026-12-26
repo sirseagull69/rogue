@@ -57,7 +57,7 @@ window.KB_ZWEI=(()=>{
  function verbinde(){
   D=U.document;k2=new WeakMap;o2=new WeakMap;
   D.head.querySelectorAll('link').forEach(l=>l.remove());D.body.replaceChildren();
-  document.querySelectorAll('link[rel=stylesheet]').forEach(l=>D.head.append(D.importNode(l)));
+  document.querySelectorAll('link[rel=stylesheet]').forEach(l=>{const n=D.importNode(l);n.onload=()=>U&&KB_ALTSCHRIFT(D);D.head.append(n)});
   mo=new MutationObserver(verarbeite);
   document.documentElement.classList.add('zwei','oben');masse();rahmen();
   for(const q of WURZEL){const n=document.querySelector(q);D.body.append(bilde(n));mo.observe(n,{childList:true,subtree:true,attributes:true,characterData:true})}

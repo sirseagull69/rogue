@@ -1,30 +1,28 @@
 // ===== Gegner, Orte auf dem Weg, Talismane, Zeichen und Packs: gedruckte Bilder aus grafik/bilder =====
 // Neu drucken: grafik/werkzeug/drucken.py
 const GFX='grafik/bilder/',gfxBild=n=>GFX+n+'.webp';
-// Jeder Gegner besteht aus Schichten: [Bewegung, Drehpunkt]. Bild dazu: <gegner>-<nummer>.webp
-const ENL={
- kraehe:[['',''],['nick','50% 88%'],['flap','60% 37%']],
- wolf:[['kiefer','50% 70%'],['atm','50% 100%'],['gl','50% 47%']],
- scheuche:[['',''],['schw','50% 95%'],['nick','50% 38%'],['gl','50% 26%']],
- licht:[['dreh','50% 51%'],['flack','50% 95%'],['nick','50% 65%'],['flack2','50% 95%']],
- kroete:[['atm','50% 100%'],['blink','50% 35%'],['zunge','50% 68%']],
- spinne:[['',''],['bein1','50% 52%'],['bein2','50% 52%'],['atm','50% 0%'],['gl','50% 55%']],
- pest:[['schw','31% 56%'],['atm','50% 100%'],['nick','50% 50%'],['gl','55% 37%']],
- hirsch:[['atm','50% 100%'],['nick','50% 80%'],['gl','50% 47%']],
- ritter:[['atm','50% 100%'],['nick','50% 52%'],['gl','50% 32%'],['schw','86% 80%']],
- ratten:[['schw','50% 65%'],['atm','50% 100%'],['bein2','50% 90%'],['nick','48% 45%']],
- keiler:[['atm','50% 100%'],['nick','62% 60%']],
- schlange:[['',''],['atm','50% 100%'],['nick','66% 58%']],
- fledermaus:[['',''],['flap2','44% 50%'],['flap3','56% 50%'],['atm','50% 5%']],
- wurm:[['',''],['nick','42% 96%'],['','']],
- wurzel:[['bein1','30% 62%'],['bein2','70% 62%'],['atm','50% 100%'],['gl','50% 48%']],
- glocke:[['',''],['schw','50% 40%'],['schw','50% 8%']],
- braut:[['',''],['flack','50% 10%'],['auf','50% 60%'],['auf','50% 40%'],['auf','50% 40%']],
- meiler:[['flack','50% 27%'],['atm','50% 100%'],['flack3','50% 92%'],['atm','50% 100%']],
- boss:[['atm','50% 100%'],['gl','55% 35%'],['schw','28% 81%']]};
-const EN=Object.fromEntries(Object.keys(ENL).map(k=>[k,gfxBild(k)]));
-const foeUri=e=>gfxBild(e);
-const layers=e=>ENL[e].map(([a,o],i)=>`<img class="l ${a}" style="transform-origin:${o||'50% 100%'}" src="${gfxBild(e+'-'+i)}" alt="" draggable="false">`).join('');
+// ===== Gegner: Artworks aus gegner/bilder (gebaut mit gegner/werkzeug) =====
+// Ruhebild aus Körper <e>-0 und bewegten Teilen (Bogen <e>-t), eigenes Angriffsbild <e>-s, Gesamtbild <e>. bosswut = Holzfäller in Raserei.
+const GEG='gegner/bilder/',gegBild=n=>GEG+n+'.webp';
+// t: Teile {a Bewegung, b Lage in %, o Drehpunkt in %, s Ausschnitt im Bogen, g Glut}, g: Glut am Körper [x, y, Größe, Farbe]
+const GEGD={"kraehe":{"t":[{"a":"schw","b":[62.78,68.79,14.89,30.81],"o":[48.5,0.7],"g":[],"s":[290.3,245.9,0.0]},{"a":"nick","b":[52.56,9.7,43.22,43.74],"o":[17.2,41.8],"g":[[57.0,27.0,16.2,"rot"]],"s":[100.0,173.21,98.107]}],"g":[]},"wolf":{"t":[{"a":"schw","b":[7.56,13.84,34.11,30.81],"o":[30.6,88.2],"g":[],"s":[107.17,264.59,0.0]},{"a":"nick","b":[55.78,32.73,36.56,49.49],"o":[44.4,30.9],"g":[[40.3,52.7,19.1,"gold"],[66.2,51.5,19.1,"gold"]],"s":[100.0,164.69,98.107]}],"g":[]},"scheuche":{"t":[{"a":"schw","b":[4.11,50.81,16.78,20.2],"o":[56.6,1.1],"g":[],"s":[440.4,389.0,0.0]},{"a":"schw2","b":[76.89,50.81,19.0,20.2],"o":[35.4,1.1],"g":[],"s":[388.89,389.0,35.64]},{"a":"nick","b":[12.22,5.76,73.89,36.36],"o":[51.2,95.5],"g":[[42.8,63.8,13.0,"rot"],[60.3,62.5,13.0,"rot"]],"s":[100.0,216.11,98.565]}],"g":[]},"licht":{"t":[{"a":"schw","b":[31.67,64.44,21.89,35.56],"o":[67.0,6.1],"g":[],"s":[163.45,366.76,0.0]},{"a":"auf","b":[9.67,19.7,12.67,16.57],"o":[47.7,53.4],"g":[],"s":[282.46,787.2,31.766]},{"a":"auf2","b":[72.11,32.02,18.0,19.09],"o":[42.5,54.7],"g":[],"s":[198.77,683.07,47.913]},{"a":"auf2","b":[11.56,48.69,10.0,15.76],"o":[22.9,54.8],"g":[],"s":[357.78,827.56,63.7]},{"a":"nick","b":[21.0,21.82,35.78,40.4],"o":[55.3,48.8],"g":[[44.9,32.7,33.7,"weiss"],[70.8,27.0,38.9,"weiss"]],"s":[100.0,322.75,99.327]}],"g":[]},"kroete":{"t":[{"a":"schw","b":[27.78,53.74,22.56,31.52],"o":[85.2,10.4],"g":[],"s":[100.0,101.92,0.0]}],"g":[[35.0,40.5,13.0,"gold"],[66.0,40.5,13.0,"gold"]]},"spinne":{"t":[{"a":"bein1","b":[7.22,7.37,22.67,27.88],"o":[91.7,63.2],"g":[],"s":[157.84,374.28,0.0]},{"a":"bein2","b":[66.0,7.07,27.56,36.16],"o":[7.3,52.3],"g":[],"s":[129.84,288.55,41.778]},{"a":"nick","b":[30.67,5.76,35.78,38.48],"o":[54.0,94.2],"g":[[44.2,60.4,27.9,"rot"],[63.8,60.4,27.9,"rot"]],"s":[100.0,271.13,99.08]}],"g":[[50.0,74.0,26.0,"rot"]]},"pest":{"t":[{"a":"schw","b":[68.67,9.6,23.33,37.68],"o":[22.8,38.8],"g":[[24.8,71.9,78.1,"gift"]],"s":[175.71,235.66,0.0]},{"a":"schw2","b":[7.89,62.32,16.44,27.78],"o":[81.1,4.4],"g":[],"s":[249.32,319.64,62.748]},{"a":"nick","b":[27.67,6.77,41.0,21.52],"o":[54.5,85.5],"g":[[62.6,47.6,21.1,"rot"]],"s":[100.0,412.68,99.099]}],"g":[]},"hirsch":{"t":[{"a":"nick","b":[4.33,6.77,91.33,53.03],"o":[34.7,56.5],"g":[[36.3,40.3,7.1,"rot"]],"s":[100.0,101.14,0.0]}],"g":[[47.67632499999999,58.09495,17.66145,"rot"]]},"ritter":{"t":[{"a":"nick","b":[37.67,5.76,50.0,27.27],"o":[24.6,99.1],"g":[[18.8,58.3,15.3,"rot"],[30.3,58.3,15.3,"rot"]],"s":[100.0,102.22,0.0]}],"g":[]},"ratten":{"t":[{"a":"bein1","b":[11.11,38.79,18.22,15.56],"o":[87.2,59.2],"g":[],"s":[196.34,544.16,0.0]},{"a":"bein2","b":[75.78,62.73,17.0,14.75],"o":[7.2,49.3],"g":[],"s":[210.46,573.97,23.121]},{"a":"bein2","b":[5.78,77.27,18.56,15.96],"o":[87.4,48.4],"g":[],"s":[192.81,530.38,45.882]},{"a":"bein1","b":[69.78,45.76,15.56,15.35],"o":[7.9,40.7],"g":[],"s":[230.0,551.32,69.388]},{"a":"nick","b":[34.33,9.8,35.78,20.0],"o":[32.6,86.0],"g":[[49.4,38.5,16.8,"rot"]],"s":[100.0,423.23,99.062]}],"g":[]},"keiler":{"t":[{"a":"nick","b":[54.78,47.78,41.78,47.27],"o":[19.7,34.3],"g":[[48.4,37.5,19.1,"rot"]],"s":[100.0,101.28,0.0]}],"g":[]},"schlange":{"t":[{"a":"nick","b":[43.89,7.78,41.11,38.08],"o":[7.8,15.7],"g":[[64.4,25.1,18.9,"gold"]],"s":[100.0,101.59,0.0]}],"g":[]},"fledermaus":{"t":[{"a":"bein1","b":[3.11,25.66,34.78,70.1],"o":[99.3,27.5],"g":[],"s":[104.47,246.97,0.0]},{"a":"bein1r","b":[61.11,28.18,35.67,66.87],"o":[0.8,25.1],"g":[],"s":[101.87,258.91,66.54]},{"a":"nick","b":[30.44,65.66,36.33,34.34],"o":[51.2,6.1],"g":[[36.8,27.4,23.5,"rot"],[65.6,26.9,23.5,"rot"]],"s":[100.0,504.12,99.563]}],"g":[]},"wurm":{"t":[{"a":"nick","b":[8.11,7.78,85.78,57.98],"o":[32.1,99.5],"g":[],"s":[100.0,101.05,0.0]}],"g":[]},"wurzel":{"t":[{"a":"arm","b":[4.11,5.76,30.89,54.24],"o":[95.9,74.6],"g":[],"s":[100.0,197.58,0.0]},{"a":"armr","b":[65.11,8.08,30.78,51.72],"o":[4.1,73.8],"g":[],"s":[100.36,207.23,98.907]}],"g":[[45.25750000000001,29.151892000000004,10.55076,"rot"],[56.76742,29.151892000000004,10.55076,"rot"]]},"glocke":{"t":[{"a":"pendel","b":[5.22,15.96,89.44,84.04],"o":[50.1,-0.3],"g":[[50.6,42.9,18.4,"rot"]],"s":[100.0,100.72,0.0]}],"g":[]},"braut":{"t":[{"a":"schw","b":[59.44,32.02,21.67,19.49],"o":[29.5,86.9],"g":[],"s":[125.64,203.11,0.0]},{"a":"nick","b":[35.22,11.82,27.22,18.89],"o":[54.3,94.2],"g":[[62.4,36.9,22.6,"rot"]],"s":[100.0,209.63,97.073]}],"g":[]},"meiler":{"t":[{"a":"bein1","b":[4.0,55.15,23.0,34.44],"o":[48.3,3.4],"g":[],"s":[284.54,322.58,0.0]},{"a":"bein2","b":[73.0,53.13,23.0,36.46],"o":[51.7,6.1],"g":[],"s":[284.54,304.71,46.955]},{"a":"rauch","b":[28.44,5.76,65.44,21.72],"o":[32.9,81.1],"g":[],"s":[100.0,511.63,80.678]},{"a":"flack","b":[36.11,58.99,33.56,16.06],"o":[47.2,98.2],"g":[],"s":[195.03,691.82,99.362]}],"g":[[49.03049,44.706630000000004,8.72469,"glut"],[61.63282000000001,44.512748,8.72469,"glut"],[52.90813,67.97247,43.623450000000005,"glut"]]},"boss":{"t":[{"a":"nick","b":[12.56,5.76,62.0,41.82],"o":[46.7,72.4],"g":[[41.4,40.9,12.1,"glut"],[55.0,43.2,12.1,"glut"]],"s":[100.0,101.45,0.0]}],"g":[]},"bosswut":{"t":[{"a":"nick","b":[8.89,5.76,66.44,40.91],"o":[49.1,74.0],"g":[[46.9,44.1,15.6,"glut"],[61.1,43.0,15.6,"glut"]],"s":[100.0,101.48,0.0]}],"g":[]}};
+const ENL=Object.fromEntries(Object.keys(GEGD).filter(k=>k!='bosswut').map(k=>[k,1]));
+const EN=Object.fromEntries(Object.keys(ENL).map(k=>[k,gegBild(k)]));
+const foeUri=e=>gegBild(e);
+const gegGlut=g=>g.map(([x,y,s,f],i)=>`<i class="gglut gf-${f}" style="left:${x}%;top:${y}%;width:${s}%;animation-delay:${-i*.35}s"></i>`).join('');
+const gegRuhe=(e,k='')=>`<div class="l gg g-${e} ${k}"><img class="l" src="${gegBild(e+'-0')}" alt="" draggable="false">${gegGlut(GEGD[e].g)}${GEGD[e].t.map(t=>`<div class="l gt gb-${t.a}" style="inset:auto;left:${t.b[0]}%;top:${t.b[1]}%;width:${t.b[2]}%;height:${t.b[3]}%;transform-origin:${t.o[0]}% ${t.o[1]}%;background:url(${gegBild(e+'-t')}) 0 ${t.s[2]}%/${t.s[0]}% ${t.s[1]}% no-repeat">${gegGlut(t.g)}</div>`).join('')}</div>`;
+const gegSchlagbild=(e,k='')=>`<img class="l gschlag ${k}" src="${gegBild(e+'-s')}" alt="" draggable="false">`;
+// Angriffsbild sofort entpacken, sonst kommt es beim ersten Schlag zu spät
+const layers=e=>(setTimeout(()=>document.querySelectorAll('.gschlag').forEach(i=>i.decode?.().catch(()=>0)),50),gegRuhe(e,'gnorm')+(e=='boss'?gegRuhe('bosswut','gwut'):'')+gegSchlagbild(e,'gnorm')+(e=='boss'?gegSchlagbild('bosswut','gwut'):''));
+// Angriff: [Ausholen, Zuschlagen]. Beim Zuschlagen steht das Angriffsbild da.
+const GEGA={kraehe:['translate(-5%,-14%) scale(.92) rotate(-6deg)','translate(2%,8%) scale(1.3) rotate(4deg)'],wolf:['translate(-3%,3%) scale(1.04,.88)','translateY(9%) scale(1.32)'],scheuche:['rotate(-12deg)','translateY(6%) rotate(5deg) scale(1.28)'],
+ licht:['translateY(-8%) scale(.8)','translateY(4%) scale(1.36)'],kroete:['scale(1.1,.82)','translateY(5%) scale(1.28)'],spinne:['translateY(-14%) scale(.94)','translateY(8%) scale(1.32)'],pest:['translateX(-8%) rotate(-5deg)','translate(4%,7%) scale(1.28) rotate(3deg)'],
+ hirsch:['translateY(-7%) rotate(-5deg)','translateY(9%) scale(1.34)'],ritter:['translateX(6%) rotate(4deg)','translate(-2%,7%) scale(1.3) rotate(-3deg)'],ratten:['scale(1.07,.88)','translateY(9%) scale(1.3)'],keiler:['translate(-12%,0) rotate(-3deg)','translate(5%,9%) scale(1.36)'],
+ schlange:['translate(-4%,3%) scale(1.03,.92)','translateY(8%) scale(1.36)'],fledermaus:['translateY(-10%) scale(.9)','translateY(6%) scale(1.36)'],wurm:['rotate(-6deg) scale(1,.94)','translateY(8%) scale(1.36)'],wurzel:['rotate(-4deg) scale(.98,1.04)','translateY(9%) scale(1.32)'],
+ glocke:['rotate(12deg)','translateY(5%) rotate(-6deg) scale(1.26)'],braut:['translateY(-9%) scale(.9)','translateY(6%) scale(1.34)'],meiler:['scale(1.06,.9)','translateY(6%) scale(1.3)'],boss:['translateY(-6%) scale(1,1.04)','translateY(8%) scale(1.36)']};
+function gegAngriff(F,e){const w=e=='boss'&&F.classList.contains('wut'),k=w?'.gwut':'.gnorm',r=F.querySelector('.gg'+k),s=F.querySelector('.gschlag'+k),[a,b]=GEGA[e]||GEGA.wolf,o={duration:900},an=(x,y)=>[{opacity:x},{opacity:x,offset:.23},{opacity:y,offset:.24},{opacity:y,offset:.79},{opacity:x,offset:.8},{opacity:x}];
+ if(!r||!s)return;r.animate(an(1,0),o);s.animate(an(0,1),o);
+ F.animate([{transform:'none',easing:'ease-out'},{transform:a,offset:.22,easing:'cubic-bezier(.5,0,.9,.5)'},{transform:b,offset:.37,easing:'ease-out'},{transform:b.replace(/scale\(([\d.]+)\)/,(_,n)=>`scale(${(n*.96).toFixed(3)})`),offset:.72,easing:'ease-in'},{transform:'none'}],o)}
 const relUri=r=>gfxBild('r-'+r);
 // Zeichen: k gekreuzte Klingen, r Lagerfeuer, h Heiltrank, d Schild, m Messer
 const nodeUri=t=>gfxBild({k:'ni_k',x:'ni_k',b:'ni_k',r:'ni_r',h:'ni_h',d:'ab-d',m:'ab-k'}[t]||'ort-'+t);
@@ -33,26 +31,9 @@ const placeUri=t=>gfxBild('ort-'+t);
 for(const k in SPEC)cache['sp'+k]=gfxBild('sp-'+k);
 const jokerUri=()=>gfxBild('joker');
 const packUri=t=>gfxBild('pack-'+t);
-// Angriff je Gegner: [bewegte Schicht, Bewegung der Schicht, Bewegung des ganzen Gegners]
-const ATK={kraehe:[2,[{},{transform:'rotate(70deg)'},{transform:'rotate(-20deg)'},{}],[{},{transform:'translate(-6%,-22%) scale(1.05)'},{transform:'translate(8%,24%) scale(1.55) rotate(16deg)'},{}]],
- wolf:[0,[{},{transform:'translateY(13%)'},{transform:'none'},{}],[{},{transform:'translateY(-7%) scale(.93)'},{transform:'translateY(20%) scale(1.6)'},{}]],
- scheuche:[2,[{},{transform:'rotate(-24deg)'},{transform:'rotate(20deg)'},{}],[{},{transform:'rotate(-15deg)'},{transform:'rotate(19deg) scale(1.3)'},{}]],
- licht:[1,[{},{transform:'scale(.7,.7)'},{transform:'scale(1.35,1.5)'},{}],[{},{opacity:.2},{opacity:1,transform:'scale(1.3)'},{}]],
- kroete:[2,[{transform:'scaleY(0)'},{transform:'scaleY(0)',offset:.35},{transform:'scale(1.5,2.6)',offset:.55},{transform:'scaleY(0)'}],[{},{transform:'scale(1.1,.84)'},{transform:'translateY(-7%) scale(.98,1.12)'},{}]],
- spinne:[4,[{},{transform:'scale(1.12)'},{}],[{},{transform:'translateY(-34%)'},{transform:'translateY(24%) scale(1.45)'},{}]],
- pest:[0,[{},{transform:'rotate(48deg)'},{transform:'rotate(-34deg)'},{}],[{},{transform:'translateX(-10%)'},{transform:'translate(8%,10%) scale(1.28)'},{}]],
- hirsch:[1,[{},{transform:'rotate(-9deg) translateY(-6%)'},{transform:'translateY(15%) scale(1.15)'},{}],[{},{transform:'translateY(-9%) scale(.92)'},{transform:'translateY(16%) scale(1.5)'},{}]],
- ritter:[3,[{},{transform:'rotate(34deg)'},{transform:'rotate(-88deg) scale(1.15)'},{}],[{},{transform:'translateX(6%)'},{transform:'translate(-6%,8%) scale(1.22)'},{}]],
- ratten:[3,[{},{transform:'translateY(-14%) rotate(-10deg)'},{transform:'translateY(12%) scale(1.3) rotate(8deg)'},{}],[{},{transform:'scale(1.06,.9)'},{transform:'translateY(12%) scale(1.35)'},{}]],
- keiler:[1,[{},{transform:'rotate(14deg) translateY(6%)'},{transform:'rotate(-20deg)'},{}],[{},{transform:'translate(-16%,-3%) scale(.92)'},{transform:'translate(14%,15%) scale(1.55)'},{}]],
- schlange:[2,[{},{transform:'translate(-8%,6%) rotate(-10deg)'},{transform:'translate(2%,22%) scale(1.7)'},{}],[{},{transform:'scale(1.03,.94)'},{transform:'scale(1.12)'},{}]],
- fledermaus:[3,[{},{transform:'scale(1,.94)'},{transform:'scale(1.12)'},{}],[{},{transform:'translateY(-14%) scale(.9)'},{transform:'translateY(16%) scale(1.5) rotate(-6deg)'},{}]],
- wurm:[1,[{},{transform:'rotate(-14deg) translateY(4%)'},{transform:'rotate(10deg) translateY(16%) scale(1.45)'},{}],[{},{},{transform:'scale(1.08)'},{}]],
- wurzel:[0,[{},{transform:'rotate(-22deg)'},{transform:'rotate(34deg) scale(1.2)'},{}],[{},{transform:'rotate(-5deg)'},{transform:'translateY(10%) rotate(7deg) scale(1.35)'},{}]],
- glocke:[2,[{},{transform:'rotate(-22deg)'},{transform:'rotate(24deg) scale(1.12)'},{transform:'rotate(-9deg)'},{}],[{},{},{transform:'translateY(6%) scale(1.18)'},{}]],
- braut:[2,[{},{transform:'translateY(-4%)'},{transform:'scale(1.12)'},{}],[{},{opacity:.35,transform:'translateY(-8%) scale(.95)'},{opacity:1,transform:'translateY(14%) scale(1.5)'},{}]],
- meiler:[2,[{},{transform:'scale(.8,.6)'},{transform:'scale(1.25,1.5)'},{}],[{},{transform:'scale(1.05,.9)'},{transform:'translateY(8%) scale(1.3,1.36)'},{}]],
- boss:[2,[{},{transform:'rotate(-26deg) translateY(-6%)'},{transform:'rotate(76deg) scale(1.2)'},{}],[{},{transform:'translateY(-5%) scale(.97)'},{transform:'translateY(9%) scale(1.3)'},{}]]};
 // Alles leise vorladen, eins nach dem anderen, damit im Kampf nichts nachploppt
-{const l=['brett','brett-schnitt','struktur','rahmen','joker','folie-g','folie-b','folie-s','rahmen-gold','lichtband','funkeln','rahmen-selten','rahmen-episch','rahmen-vermacht','eisen',...Object.keys(ENL).flatMap(k=>[k,...ENL[k].map((_,i)=>k+'-'+i)]),'ort-s','ort-r','ort-e','pack-holz','pack-lauf','pack-eisen','pack-blut','ab-d','ab-k','ni_k','ni_h','ni_r',...['pfote','nagel','kraehe','kerze','baum','muenze','stuhl','sand','spiegel','band','wuerfel','schaedel'].map(k=>'r-'+k)],halt=[];
+{const l=['brett','brett-schnitt','struktur','rahmen','joker','folie-g','folie-b','folie-s','rahmen-gold','lichtband','funkeln','rahmen-selten','rahmen-episch','rahmen-vermacht','eisen','ort-s','ort-r','ort-e','pack-holz','pack-lauf','pack-eisen','pack-blut','ab-d','ab-k','ni_k','ni_h','ni_r',...['pfote','nagel','kraehe','kerze','baum','muenze','stuhl','sand','spiegel','band','wuerfel','schaedel'].map(k=>'r-'+k)],halt=[];
  const los=()=>{const n=l.shift();if(!n)return;const i=new Image;halt.push(i);i.onload=i.onerror=los;i.src=gfxBild(n)};addEventListener('load',()=>{los();los();los()});window.gfxHalt=halt}
+
+// Gegnerbilder nach allem anderen leise vorladen: erst Gesamtbilder für die Wegwahl, dann die Kampfbilder
+{const l=[...Object.keys(GEGD),...Object.keys(GEGD).flatMap(k=>[k+'-0',k+'-t',k+'-s'])],los=()=>{const n=l.shift();if(!n)return;const i=new Image;i.onload=i.onerror=los;i.src=gegBild(n)};addEventListener('load',()=>setTimeout(()=>{los();los()},1500))}
