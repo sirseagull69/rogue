@@ -1,0 +1,17 @@
+/* Orte: Bild und Wetter füllen das Elternelement (position:relative; overflow:hidden) */
+.ort{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size;background:var(--ou)}
+.ort-b{position:absolute;inset:0;background:center bottom/cover no-repeat}
+.ort canvas,.ort-v{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.ort-v{z-index:1}
+/* Hochkant und ganzer Bildschirm: Bild oben, darunter ruhiger dunkler Grund für Text und Karten */
+@container (max-aspect-ratio:7/10){.ort-b:not(.voll){bottom:54%}}
+/* Ortsname als Schild, blendet sich selbst aus */
+.ort-schild{position:absolute;left:50%;bottom:14px;z-index:5;transform:translateX(-50%) rotate(-1.5deg);background:var(--k,#150c10);color:var(--b,#f0e7d6);border-block:3px solid var(--b,#f0e7d6);padding:5px 22px 8px;font:900 clamp(25px,7vw,40px)/1 var(--got,Georgia,serif);white-space:nowrap;pointer-events:none;animation:ortschild 2.1s both}
+@keyframes ortschild{0%{clip-path:inset(0 50%)}16%,80%{clip-path:inset(0);opacity:1}100%{clip-path:inset(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ort-schild{display:none}}
+/* In Türen und im Kampf füllt das Bild immer alles */
+.door .ort-b,.stage .ort-b{bottom:0!important}
+/* Hochkant beginnt der Seiteninhalt unter dem Motiv. Titel hat ein Vollbild und bleibt, wie er ist */
+@media (max-aspect-ratio:7/10){.page:has(.ort:not([data-o=titel])) .in{margin-top:31vh}
+ .page:has(.ort:not([data-o=titel])):has(.pick:nth-child(3)) .in{margin-top:13vh}.page:has(.pick:nth-child(3)) .ort-b:not(.voll){bottom:70%}
+ .page:has(.pick:nth-child(4)) .in{margin-top:9vh!important;padding-bottom:14px}}

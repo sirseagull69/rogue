@@ -1,0 +1,93 @@
+/* ===== Grafik: Bretter, Rahmen, Schilder. Lädt nach stil.css und karten.css ===== */
+:root{--brett:url(bilder/brett.webp);--schnitt:url(bilder/brett-schnitt.webp);--struktur:url(bilder/struktur.webp);--rahmen:url(bilder/rahmen.webp);--gold:#e9ad3a}
+/* Knöpfe sind gesägte Bretter. Die Farbe steckt in --bf, das Brett liegt als ::before dahinter. */
+button.red,button.dark{position:relative;isolation:isolate;background:none;box-shadow:none;border-radius:4px;--bf:var(--ui2);text-shadow:0 1px 0 #0007}
+button.red{--bf:var(--r);color:#fff}
+button.red::before,button.dark::before{content:"";position:absolute;inset:-2px -3px -3px;z-index:-1;background:var(--schnitt) center/100% 100%,var(--bf);-webkit-mask:var(--brett) center/100% 100%;mask:var(--brett) center/100% 100%}
+button.red::after,button.dark::after{content:"";position:absolute;inset:3px -3px -7px;z-index:-2;background:#0a0507;-webkit-mask:var(--brett) center/100% 100%;mask:var(--brett) center/100% 100%}
+button.dark::before{box-shadow:inset 0 2px 0 #ffffff2e}
+button.red:active,button.dark:active{transform:translateY(4px);box-shadow:none}button.red:active::after,button.dark:active::after{inset:0 -3px -3px}
+button.red:not(:disabled):hover::before,button.dark:not(:disabled):hover::before{filter:brightness(1.14)}
+button.red:disabled,button.dark:disabled{opacity:1;color:#f0e7d670}button.red:disabled::before,button.dark:disabled::before{filter:saturate(.35) brightness(.62)}
+/* Titel */
+.title h1{width:min(88vw,560px);aspect-ratio:320/92;margin:0 auto;font-size:0;background:url(bilder/logo.webp) center/contain no-repeat}
+.title p{margin-top:10px;background:none;position:relative;isolation:isolate;padding:9px 20px 11px;border-radius:0}
+.title p::before,.page .in>p::before,.page .in>h2::before,.laden>p::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--k);-webkit-mask:var(--brett) center/100% 100%;mask:var(--brett) center/100% 100%}
+.mascot{max-height:50vh;animation:atm 3.4s infinite ease-in-out;transform-origin:50% 100%}
+/* Kopfzeile und Balken */
+.top{padding:9px 12px;border-bottom:2px solid #0006}
+.hp{height:30px;border-radius:0;background:#0a0507;-webkit-mask:var(--brett) center/100% 100%;mask:var(--brett) center/100% 100%;padding:4px 5px}
+.hp div{background:var(--struktur) 0 0/42px,var(--r);border-right:3px solid #ff8a7a;transition:width .45s cubic-bezier(.3,1.3,.5,1)}
+.hp span{text-shadow:0 0 3px #150c10,0 0 3px #150c10,0 1px 2px #150c10}
+.gold{font-size:24px;color:#ffdf9a}.gold svg{width:20px;height:20px;color:var(--gold)}
+/* Kampf */
+.stage{border-block:4px solid #0a0507;box-shadow:inset 0 0 0 2px #f0e7d62e}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 70px 6px #0a050766}
+.foe{height:76%;z-index:1;filter:drop-shadow(0 6px 0 #0a050740)}.fo::before{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:9%;background:#0a050766;border-radius:50%}
+.fname{gap:6px 10px;align-items:center}
+.fname h2{font-size:clamp(27px,7.6vw,42px);color:var(--b)!important;-webkit-text-stroke:5px var(--k);paint-order:stroke fill;padding-left:3px}
+.fname .hp{height:30px;background:var(--k)}.fname .hp div{background:var(--struktur) 0 0/42px,#d8432f;border-right-color:#ffd0a8}.fname .hp span{font-size:17px}
+.fname p{position:relative;isolation:isolate;background:none;padding:3px 12px 4px;border-radius:0}.fname p::before,.intent::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--b);-webkit-mask:var(--brett) center/100% 100%;mask:var(--brett) center/100% 100%}
+.intent{position:relative;isolation:isolate;background:none;padding:7px 13px 8px;color:#fff;border-radius:0}.intent::before{background:var(--k)}
+/* Absicht mit Zeichen, sobald die Klasse i-a, i-d, i-h oder i-k gesetzt ist */
+.intent[class*=" i-"]{padding-left:44px}.intent[class*=" i-"]::after{content:"";position:absolute;left:5px;top:50%;width:35px;height:35px;margin-top:-18px;background:center/contain no-repeat}
+.intent.i-a::before{background:var(--schnitt) center/100% 100%,#a81c28}.intent.i-a::after{background-image:url(bilder/ni_k.webp)}.intent.i-d::after{background-image:url(bilder/ab-d.webp)}.intent.i-h::after{background-image:url(bilder/ni_h.webp)}.intent.i-k::after{background-image:url(bilder/ab-k.webp)}
+/* Talismane hängen als Medaillons, das Kerbholz steht rechts */
+.tal,.rel button,.holz{background:#1b0f14 radial-gradient(circle at 35% 25%,#4a2a32,transparent 70%);border-radius:7px;box-shadow:0 0 0 2px var(--b),0 0 0 4px var(--k),0 5px 0 3px #0a050799}
+.rel{gap:11px;left:12px;bottom:14px}.rel button{width:46px;height:46px;padding:3px}.holz{right:12px;bottom:14px;width:48px;padding:5px 5px 7px}.holz img{width:40px;height:40px}
+.holz s{width:36px;height:14px;background:#f0e7d626}.holz s.v{background:var(--struktur) 0 0/26px,#c98a4a}
+.rel button.go{animation:gfxgo .42s;z-index:3;box-shadow:0 0 0 3px #ffdf9a,0 0 0 5px var(--k),0 0 26px 9px #e9ad3a}@keyframes gfxgo{35%{transform:scale(1.55) rotate(-10deg)}65%{transform:scale(1.3) rotate(7deg)}}
+/* Punkte mal Multi */
+.score{padding:12px 14px 4px}.pm{font-size:32px;gap:9px}
+.pm>span{position:relative;isolation:isolate;min-width:76px;padding:7px 11px 10px;background:none!important;border-radius:0}
+.pm>span::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--schnitt) center/100% 100%,var(--g);-webkit-mask:var(--brett) center/100% 100%;mask:var(--brett) center/100% 100%}.pm>.m::before{background:var(--schnitt) center/100% 100%,var(--r)}
+.pm .m{text-shadow:0 2px 0 #0007}.pm .bump{animation:gfxbump .24s}@keyframes gfxbump{40%{transform:scale(1.28) rotate(-4deg)}}
+.glut .m::before{animation:gfxglut .3s infinite alternate}@keyframes gfxglut{to{filter:brightness(1.45) saturate(1.2)}}
+.dmg{color:#fff;-webkit-text-stroke:9px var(--k);filter:drop-shadow(0 6px 0 var(--r)) drop-shadow(0 3px 0 var(--k))}
+#cn small{background:var(--b);color:var(--k)}
+.cut{border-block:0;top:20%;height:56%;background:var(--struktur) 0 0/70px,var(--r);clip-path:none}.cut::before,.cut::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--k);border-block:3px solid var(--b)}.cut::before{top:0}.cut::after{bottom:0}
+.cut b.tx{-webkit-text-stroke:7px var(--k);paint-order:stroke fill;color:#fff}
+.coach{border-radius:0;background:var(--b);box-shadow:0 0 0 3px var(--k),0 0 0 5px var(--b),0 8px 0 5px #0008;left:15px;right:15px;bottom:16px}
+/* Wegwahl: gerahmte Drucke */
+.trail{gap:7px;padding:6px 14px 13px}.trail i{height:13px;border-radius:0;background:#0a0507;clip-path:polygon(0 50%,8% 0,96% 12%,100% 55%,92% 100%,5% 88%)}.trail .done{background:var(--struktur) 0 0/30px,#c9b99a}.trail .now{background:var(--r);animation:gfxglut .7s infinite alternate}
+.doors{gap:12px;padding:0 12px 14px}
+.door{border-radius:3px;box-shadow:0 0 0 3px var(--k),0 7px 0 2px #0a0507}
+.door::after{content:"";position:absolute;inset:4px;border:16px solid;border-image:var(--rahmen) 17% stretch;pointer-events:none;z-index:3}
+.door>img{bottom:74px;height:calc(100% - 88px);filter:drop-shadow(0 4px 0 #0a050740);transition:transform .25s cubic-bezier(.2,1.5,.4,1);transform-origin:50% 100%}
+.door:hover>img,.door:focus-visible>img{transform:scale(1.05)}
+.door>span{min-height:80px;padding:11px 26px 18px;z-index:2;background:var(--k);border-top:3px solid var(--b)}.door b{font-size:29px}
+/* Tafeln */
+.pick{position:relative;border-radius:3px;padding:20px 20px;background:var(--ui);box-shadow:0 0 0 3px var(--k),0 7px 0 2px #0a0507b0;transition:transform .16s}
+.pick::after{content:"";position:absolute;inset:3px;border:14px solid;border-image:var(--rahmen) 17% stretch;pointer-events:none}
+.pick:not(:disabled):hover{transform:translateY(-3px)}.pick>.tal{width:78px;height:78px;padding:3px}.pick b.t{font-size:26px}
+.page .in>h2{color:var(--b)!important;position:relative;isolation:isolate;background:none;width:fit-content;margin-inline:auto;padding:8px 26px 14px;border-radius:0}
+.page .in>p{position:relative;isolation:isolate;background:none;padding:9px 20px 11px}
+.combos div{border-left:5px solid var(--r)}.combos div:nth-child(even){background:#0003}
+/* Laden */
+.laden>p{position:relative;isolation:isolate;padding:9px 22px 11px;width:min(94%,34em);z-index:1}
+.laden h2,.open h2{color:#fff;-webkit-text-stroke:7px var(--k);paint-order:stroke fill}
+.ware b{-webkit-text-stroke:6px var(--k);paint-order:stroke fill;font-size:25px}.ware small{background:var(--k);padding:4px 7px 6px;min-height:3.9em;display:grid;place-items:center;border-radius:3px}
+.ware img{filter:drop-shadow(0 7px 0 #0a050780)}.ware i{position:relative;isolation:isolate;background:none;padding:7px 14px 9px}.ware i::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--gold);-webkit-mask:var(--brett) center/100% 100%;mask:var(--brett) center/100% 100%}.ware:disabled i::before{background:#9b8f80}
+.brett{height:20px;background:var(--struktur) 0 0/60px,#6b4526;border-block:3px solid var(--k)}
+.pack{filter:drop-shadow(0 10px 0 #0a050780)}
+#modal .in h2{font-size:clamp(40px,11vw,62px)}
+@media(prefers-reduced-motion:reduce){.pick,.door>img{transition:none}}
+/* Breit: Name und Balken links oben, der Gegner bekommt die ganze Höhe */
+@media(min-width:640px){.fname{right:auto;width:min(40%,470px)}.foe{height:92%}.stage .foe .fo{max-height:560px}}
+/* Viele Talismane: zweite Spalte statt über den Text */
+.rel{flex-wrap:wrap;max-height:calc(100% - 138px);align-content:flex-start}
+@media(max-width:480px){.fname h2{font-size:clamp(21px,5.9vw,28px)}.intent{font-size:15.5px;padding-inline:10px}.intent[class*=" i-"]{padding-left:36px}.intent[class*=" i-"]::after{width:30px;height:30px;margin-top:-15px;left:3px}}
+/* Handy quer */
+@media(max-height:560px) and (min-width:640px){
+.title h1{width:min(44vw,400px)}
+.fname{right:12px;width:auto;gap:4px 8px;top:8px}.fname h2{font-size:22px}.fname .hp{height:24px}.fname .hp span{font-size:15px}.fname p{font-size:13.5px;padding:1px 9px 3px}.intent{font-size:14.5px;padding:5px 9px 6px}.intent[class*=" i-"]{padding-left:33px}.intent[class*=" i-"]::after{width:27px;height:27px;margin-top:-14px;left:3px}
+.foe{height:78%}.rel{max-height:calc(100% - 100px);gap:10px}.rel button{width:38px;height:38px}.holz{width:42px}.holz img{width:32px;height:32px}.holz s{width:30px;height:11px}
+.door>span{min-height:62px;padding:6px 22px 14px}.door>img{bottom:58px;height:calc(100% - 66px)}.door b{font-size:24px;margin:0}
+.pick{padding:14px 16px;min-height:84px}.pick>.tal{width:60px;height:60px}.open h2{font-size:26px}.open{gap:8px}.open .fan{--cw:104px}}
+
+/* Bewegungen der neuen Gegner */
+.flap2{animation:flap2 3.4s infinite ease-in-out}.flap3{animation:flap3 3.4s infinite ease-in-out}
+@keyframes flap2{0%,55%,100%{transform:none}65%{transform:rotate(-9deg) scaleX(1.08)}76%{transform:rotate(5deg)}86%{transform:rotate(-5deg)}}
+@keyframes flap3{0%,55%,100%{transform:none}65%{transform:rotate(9deg) scaleX(1.08)}76%{transform:rotate(-5deg)}86%{transform:rotate(5deg)}}
+.auf{animation:gfxauf 4s infinite ease-in-out}@keyframes gfxauf{50%{transform:translateY(-2.5%)}}
+.flack3{animation:gfxglut 1.1s infinite ease-in-out}@keyframes gfxglut{35%{transform:scale(1.02,1.05)}70%{transform:scale(.99,.96)}}

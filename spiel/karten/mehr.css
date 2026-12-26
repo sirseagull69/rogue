@@ -1,0 +1,48 @@
+/* ===== Neue Karten: Stufen, Schriftgröße, Sammlung. Lädt nach grafik/glanz.css ===== */
+.stm,.card{--s1:#d9cdb8;--s2:#8fc4ee;--s3:#a765e6;--s4:#f0bd4d;--s5:#ff3d2e;--s6:#b8ffd9;--s7:#6ff0ff}
+/* Schrift passt sich der Länge an */
+.wk b,.wk b.lg,.wk b.xl{font-size:calc(var(--cw)*.27*var(--wz,1))}.wk b.lg{font-size:calc(var(--cw)*.23*var(--wz,1))}.wk b.xl{font-size:calc(var(--cw)*.21*var(--wz,1))}
+.wk i{font-size:calc(var(--cw)*.15*var(--wz,1))}
+.wk small{font-size:calc(var(--cw)*.108*var(--wu,1))}
+/* Stufenmarke */
+.stm{display:inline-block;padding:1px 9px 3px;border-radius:3px;font:700 17px/1.2 var(--got);color:var(--k);background:var(--s1);box-shadow:0 0 0 1.5px var(--k);min-height:0}
+.stm-2{background:var(--s2)}.stm-3{background:var(--s3);color:#fff}.stm-4{background:var(--s4)}.stm-5{background:#150c10;color:#ff7a5c;box-shadow:0 0 0 2px var(--s5)}
+.stufen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 10px}
+.gt li.erbe{grid-template-columns:52px minmax(0,1fr);background:#2b0b09;border:2px solid #ff3d2e;border-radius:4px;padding:10px 12px}
+.gk .tal img,.tal img,.rel img{object-fit:cover}
+/* Karten auf der Hand, die ungespielt helfen */
+.hand .hilft .bei{display:flex;bottom:calc(100% + 6px)}.hand .hilft .card{box-shadow:0 0 0 3px #e9ad3a,0 5px 0 #0009}
+/* Ganz rechts wachsen die Marken nach links, damit sie nicht aus dem Bild laufen */
+.hand>div:last-child .bei{left:auto;right:0;align-items:flex-end}
+/* Sammlung */
+.reiter{display:flex;justify-content:center;gap:0;margin:12px auto 14px;max-width:420px}
+.reiter button{flex:1;background:#2a161c;color:var(--b);border-radius:0;box-shadow:inset 0 -4px 0 #0006;min-height:50px;opacity:.75}.reiter button[aria-selected=true]{background:var(--b);color:var(--k);opacity:1;box-shadow:none}
+.reiter small{font:600 16px Grenze,serif}
+.filter{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}.filter button{min-height:44px;padding:4px 13px 6px;font-size:18px}
+.filter .blass{opacity:.38}.filter [aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+.sth{display:flex;align-items:baseline;gap:12px;margin:22px 2px 0;padding:0 0 4px;font:900 27px/1.1 var(--got);text-align:left;border-bottom:3px solid var(--sf);color:var(--sf)}.sth small{font:600 17px Grenze,serif;color:var(--b)}
+.sth-1{--sf:#d9cdb8}.sth-2{--sf:#8fc4ee}.sth-3{--sf:#c08af5}.sth-4{--sf:#f0bd4d}.sth-5{--sf:#ff5a45}
+.cell.zu .card{opacity:.2}.cell span{min-height:1.15em;text-align:center}
+.cell.zu .card>q{display:none}
+@media(max-height:560px) and (min-width:640px){.reiter,.filter{margin-bottom:6px}.reiter button,.filter button{min-height:40px}}
+.gu .stm{margin-right:7px}
+@media(min-width:700px) and (min-height:561px){#modal .grid:has(>.cell){--cw:104px}#modal .grid>.cell{width:108px}}
+@media(max-width:480px){.filter{gap:6px}.filter button{min-height:40px;padding:3px 9px 5px;font-size:16px}}
+/* ===== Geheime Karten ===== */
+.stm-6{background:#150c10;color:#b8ffd9;box-shadow:0 0 0 2px #b8ffd9}.sth-6{--sf:#b8ffd9}.sthp{max-width:none;margin:8px 2px 0;text-align:left;font-size:16px;opacity:.85}
+.card.raetsel{background:#0d0a0c url(../grafik/bilder/rueck-geheim.webp) center/cover;border-color:#b8ffd9;display:grid;place-items:center;animation:none}.card.raetsel.r-5{border-color:#ff3d2e;background-image:url(../grafik/bilder/rueck-vermacht.webp)}.card.raetsel.r-7{border-color:#6ff0ff;background-image:url(../grafik/bilder/rueck-mythisch.webp)}
+.raetsel b{position:relative;z-index:2;font:900 calc(var(--cw)*.42)/1 var(--got);color:#b8ffd9;-webkit-text-stroke:calc(var(--cw)*.05) #0d0a0c;paint-order:stroke fill;margin-top:58%}.raetsel.r-5 b{color:#ff7a5c}
+.raet{font:600 14.5px/1.15 Grenze,serif;font-style:italic;color:#b8ffd9;opacity:.9}
+#modal .grid.geh{gap:18px 16px}#modal .grid.geh>.cell{width:128px}
+.gt:has(.stm-7) .raetsel-gross{color:#6ff0ff!important}.gt:has(.stm-5) .raetsel-gross{color:#ff7a5c!important}
+.raetsel-gross{font:700 25px/1.2 var(--got);color:#b8ffd9;margin:16px 0 8px}
+body:has(#gross:not([hidden]) .enth) #fx{z-index:31}#gross:has(.enth){background:#080607f7;overflow:hidden}
+.enth{margin:auto;display:grid;justify-items:center;gap:16px;text-align:center;--cw:min(52vw,34vh,270px);position:relative;max-width:560px}
+.enth>*{position:relative}.enth-licht{position:absolute!important;width:calc(var(--cw)*3.4);max-width:none;left:50%;top:calc(var(--cw)*.85);margin:calc(var(--cw)*-1.7) 0 0 calc(var(--cw)*-1.7);opacity:0;pointer-events:none}
+.enth-tat{font:600 20px/1.2 Grenze,serif;margin:0;color:#b8ffd9}.enth-t,.enth-tat{text-shadow:0 0 6px #080607,0 0 12px #080607}.enth-licht{animation:none}@media(prefers-reduced-motion:reduce){.enth.da .enth-licht{opacity:.6}}.enth-t h2{font-size:clamp(34px,8vw,52px);margin:6px 0}.enth-t p{margin:6px 0;font-size:17px}.enth-t .enth-w{font-size:21px;font-weight:600}.enth-t button{margin-top:14px;min-width:170px}
+@media(max-height:560px){.enth{grid-template-columns:auto minmax(0,1fr);column-gap:34px;--cw:min(48vh,240px)}.enth-tat{grid-column:2;grid-row:1;justify-self:start;align-self:end}.enth-k{grid-row:1/3}.enth-t{align-self:start;text-align:left}.enth-licht{left:calc(var(--cw)*.5)}}
+.enth .gk::before{display:none!important}.enth>.enth-tat{z-index:2;margin-bottom:calc(var(--cw)*.05)}.enth-t{z-index:1;margin-top:calc(var(--cw)*.05)}
+.raetsel.r-7 b{color:#6ff0ff}.stm-7{background:#0a1c3a;color:#6ff0ff;box-shadow:0 0 0 2px #6ff0ff}.sth-7{--sf:#6ff0ff}
+.gt li.erbe.wz{grid-template-columns:minmax(0,1fr);background:#0a1c3a;border-color:#6ff0ff}
+.erw{position:fixed;inset:0;z-index:14;background:#060d1cf2;display:grid;place-content:center;justify-items:center;text-align:center;--cw:min(46vw,34vh,250px);padding:20px}
+.erw h2{margin:26px 0 4px;color:#6ff0ff;font-size:clamp(30px,7vw,48px)}.erw p{margin:0;font:600 21px/1.25 Grenze,serif;max-width:22em;text-wrap:balance}
