@@ -45,6 +45,28 @@ const REL={
  band:{n:'Rotes Band',u:1,t:'Flushs brauchen nur 4 Karten'},
  wuerfel:{n:'Knochenwürfel',u:1,t:'+0 bis +10 Multi, jedes Mal neu'},
  schaedel:{n:'Ahnenschädel',u:1,t:'+1 Multi je zerbrochene Karte, immer'}};
+// ===== Talismane in drei Stufen, gelten für den Lauf (S.rl). Stufe 3 kann meist etwas Neues, nicht nur mehr =====
+// Kennung: je Stufe [Wirkung groß, Bedingung, ganzer Satz]. Geerbte Talismane (erb_*) haben keine Stufen
+const TST={
+ pfote:[['+4 Multi','bei Paar und Zwei Paaren','Paar und Zwei Paare: +4 Multi'],['+7 Multi','bei Paar und Zwei Paaren','Paar und Zwei Paare: +7 Multi'],['+10 Multi','auch beim Drilling','Paar, Zwei Paare und Drilling: +10 Multi']],
+ nagel:[['×2 Multi','im ersten Zug jedes Kampfs','Dein erster Zug im Kampf: Multi ×2'],['×2,5 Multi','im ersten Zug jedes Kampfs','Dein erster Zug im Kampf: Multi ×2,5'],['×2,5 Multi','in den ersten zwei Zügen','Deine ersten zwei Züge im Kampf: Multi ×2,5']],
+ kraehe:[['+1 Multi','je Pik','Jedes Pik gibt +1 Multi'],['+2 Multi','je Pik','Jedes Pik gibt +2 Multi'],['+2 Multi','je Pik und je Kreuz','Jedes Pik und jedes Kreuz gibt +2 Multi']],
+ kerze:[['+8 Punkte','je Herz','Jedes Herz gibt +8 Punkte'],['+16 Punkte','je Herz','Jedes Herz gibt +16 Punkte'],['+16 Punkte','je Herz und je Karo','Jedes Herz und jedes Karo gibt +16 Punkte']],
+ baum:[['+1 Multi','je Kerbe','Jede Kerbe gibt +1 Multi'],['+1 Multi','und +5 Punkte je Kerbe','Jede Kerbe gibt +1 Multi und +5 Punkte'],['+2 Multi','und +5 Punkte je Kerbe','Jede Kerbe gibt +2 Multi und +5 Punkte']],
+ muenze:[['+10 Münzen','nach jedem Kampf','+10 Münzen nach jedem Kampf'],['+16 Münzen','nach jedem Kampf','+16 Münzen nach jedem Kampf'],['+22 Münzen','und 5 Leben nach jedem Kampf','+22 Münzen und 5 Leben nach jedem Kampf']],
+ stuhl:[['+4 Multi','bei höchstens 3 Karten','Höchstens 3 Karten im Zug: +4 Multi'],['+7 Multi','bei höchstens 3 Karten','Höchstens 3 Karten im Zug: +7 Multi'],['+9 Multi','bei höchstens 4 Karten','Höchstens 4 Karten im Zug: +9 Multi']],
+ sand:[['+2 Tausche','in jedem Kampf','+2 Tausche pro Kampf'],['+3 Tausche','in jedem Kampf','+3 Tausche pro Kampf'],['+4 Tausche','und 2 Karten mehr im ersten Zug','+4 Tausche pro Kampf, im ersten Zug 2 Karten mehr auf der Hand']],
+ spiegel:[['4 statt 5','Karten für eine Straße','Straßen brauchen nur 4 Karten'],['+30 Punkte','bei Straßen, 4 Karten reichen','Straßen brauchen nur 4 Karten und geben +30 Punkte'],['Mit Lücke','Straßen: 4 Karten, +30 Punkte, ein Wert darf fehlen','Straßen brauchen nur 4 Karten, geben +30 Punkte, und ein Wert darf dazwischen fehlen']],
+ band:[['4 statt 5','Karten für einen Flush','Flushs brauchen nur 4 Karten'],['+5 Multi','bei Flushs, 4 Karten reichen','Flushs brauchen nur 4 Karten und geben +5 Multi'],['3 statt 5','Karten für einen Flush, dazu +5 Multi','Flushs brauchen nur 3 Karten und geben +5 Multi']],
+ wuerfel:[['+0 bis +10','Multi, jedes Mal neu','+0 bis +10 Multi, jedes Mal neu'],['+4 bis +12','Multi, jedes Mal neu','+4 bis +12 Multi, jedes Mal neu'],['+8 bis +16','Multi, jedes Mal neu','+8 bis +16 Multi, jedes Mal neu']],
+ schaedel:[['+1 Multi','je zerbrochene Karte','+1 Multi je zerbrochene Karte, immer'],['+1 Multi','und +5 Punkte je zerbrochene Karte','+1 Multi und +5 Punkte je zerbrochene Karte, immer'],['+2 Multi','und +5 Punkte je zerbrochene Karte','+2 Multi und +5 Punkte je zerbrochene Karte, immer']]};
+const ROEM=['','I','II','III'],TPREIS=[0,30,50]; // Preis beim Händler: auf Stufe II, auf Stufe III
+// Stufe eines Talismans im Lauf, 0 = nicht dabei. Alte Spielstände ohne S.rl gelten als Stufe 1
+const tst=(S,r)=>S.rel.includes(r)?S.rl?.[r]||1:0;
+const relT=(r,n=1)=>TST[r]?TST[r][n-1][2]:REL[r].t;
+const steigbar=S=>S.rel.filter(r=>TST[r]&&tst(S,r)<3);
+const steigern=(S,r)=>{(S.rl??={})[r]=Math.min(3,tst(S,r)+1);return S.rl[r]};
+const faehrgeld=S=>[0,10,16,22][tst(S,'muenze')];
 const UNLOCK=['c:hexe','r:spiegel','c:doppel','c:blutmond','r:band','c:drache','c:scheiter','r:wuerfel','c:koenig','c:uhr','r:schaedel','c:galgen','c:henker','c:tod','c:weber','c:eibe','c:fresser'],STEP=40;
 const FOE={
  kraehe:{n:'Galgenkrähe',h:.9,mv:[['a',7],['a',7],['a',11]]},
@@ -93,9 +115,10 @@ function detect(cs,S){
 function detectV(cs,S,v){
  const cnt={},have={einzel:1};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const m=Object.values(cnt).sort((a,b)=>b-a);
  if(m[0]>1)have.paar=1;if(m[1]>1)have.zwei=1;if(m[0]>2)have.drill=1;if(m[0]>2&&m[1]>1)have.full=1;if(m[0]>3)have.vier=1;
- const fs=S.rel.includes('band')?4:5,sn=S.rel.includes('spiegel')?4:5,fl=[0,1,2,3].some(s=>cs.filter(c=>c.id=='hexe'||c.id=='joker'||def(c).s==s).length>=fs);
+ const bl=tst(S,'band'),sp=tst(S,'spiegel'),fs=bl>2?3:bl?4:5,sn=sp?4:5,fn=Math.max(...[0,1,2,3].map(s=>cs.filter(c=>c.id=='hexe'||c.id=='joker'||def(c).s==s).length)),fl=fn>=fs;
  const u=Object.keys(cnt).map(Number).sort((a,b)=>a-b);let run=1,mx=1;for(let i=1;i<u.length;i++){run=u[i]==u[i-1]+1?run+1:1;mx=Math.max(mx,run)}
- if(fl)have.sippe=1;if(mx>=sn)have.folge=1;if(fl&&mx>=sn)have.blut=1;
+ if(sp>2&&u.some(a=>u.filter(x=>x>=a&&x<a+5).length>3))mx=Math.max(mx,4);
+ if(fl)have.sippe=1;if(mx>=sn)have.folge=1;if(fl&&fn>3&&mx>=sn)have.blut=1;
  let b='einzel';for(const k in have){const f=x=>(COMBO[x][1]+10*(S.lv[x]||0))*(COMBO[x][2]+(S.lv[x]||0));if(f(k)>f(b))b=k}return b}
 const comboBase=(k,S)=>[COMBO[k][1]+10*(S.lv[k]||0),COMBO[k][2]+(S.lv[k]||0)];
 
@@ -108,10 +131,10 @@ function score(cs,S,vor){
  const q={cs,S,f,k,v,half,steps,vor,rest:f.hand.filter(u=>!cs.some(c=>c.u==u)).map(u=>byU(S,u)).filter(Boolean),vage:()=>{vage=true}};
  cs.forEach((c,i)=>{const d=def(c),o={i,p:f.e=='licht'&&d.s>1?0:PT(v[i]),m:4*(c.pl||0),b:0,h:0,c:0,w:0,l:0};let x=1;
   if(d.w)o.m+=4;else{if(d.s==0)o.p+=5;if(d.s==1)o.b+=3;if(d.s==2)o.c++;if(d.s==3&&f.e!='pest')o.h+=2}
-  o.p+=5*c.k;if(has('baum'))o.m+=c.k;
+  o.p+=5*c.k;const bm=tst(S,'baum');if(bm){o.m+=(bm>2?2:1)*c.k;if(bm>1)o.p+=5*c.k}
   // Letzter Schlag zählt hoch: die erste reife Karte ×2, mit der zweiten ×3 und so weiter. zeig = Faktor, der auf der Karte steht
   let zeig=1;if(c.k>=VOLL-(schlaeft(c)?2:1)&&!c.fest){x*=(reif+2)/(reif+1);reif++;zeig=(reif+1)/x}
-  if(d.s==0&&!d.w&&has('kraehe'))o.m++;if(d.s==3&&has('kerze'))o.p+=8;
+  const kr=tst(S,'kraehe'),kz=tst(S,'kerze');if(kr&&!d.w&&(d.s==0||kr>2&&d.s==1))o.m+=kr>1?2:1;if(kz&&!d.w&&(d.s==3||kz>2&&d.s==2))o.p+=kz>1?16:8;
   if(c.ed=='g')o.p+=20;if(c.ed=='b')o.m+=4;if(c.ed=='s')x*=1.4;
   switch(c.id){
    case'blitz':x*=vor?3:1+rnd(5);vage=true;if(vor)o.vage=1;break;
@@ -136,11 +159,13 @@ function score(cs,S,vor){
  wirkHand(q,o=>{bl+=o.b;heal+=o.h;step(o)});
  const si=cs.findIndex(c=>c.id=='sarg');if(si>=0){steps[si].b+=bl;bl*=2}
  const ki=cs.findIndex(c=>c.id=='koenig');if(ki>=0&&bl)step({i:ki,p:bl});
- if(has('pfote')&&(k=='paar'||k=='zwei'))step({r:'pfote',m:4});
- if(has('stuhl')&&cs.length<4)step({r:'stuhl',m:4});
- if(has('schaedel')&&S.broken)step({r:'schaedel',m:S.broken});
- if(has('wuerfel')){vage=true;step({r:'wuerfel',m:vor?5:rnd(11),vage:vor?1:0})}
- if(has('nagel')&&f.turn==0)step({r:'nagel',x:2});
+ const pf=tst(S,'pfote');if(pf&&(k=='paar'||k=='zwei'||pf>2&&k=='drill'))step({r:'pfote',m:[0,4,7,10][pf]});
+ if(tst(S,'spiegel')>1&&(k=='folge'||k=='blut'))step({r:'spiegel',p:30});
+ if(tst(S,'band')>1&&(k=='sippe'||k=='blut'))step({r:'band',m:5});
+ const st=tst(S,'stuhl');if(st&&cs.length<(st>2?5:4))step({r:'stuhl',m:[0,4,7,9][st]});
+ if(has('schaedel')&&S.broken){const n=tst(S,'schaedel');step({r:'schaedel',m:(n>2?2:1)*S.broken,...(n>1?{p:5*S.broken}:{})})}
+ if(has('wuerfel')){vage=true;const n=tst(S,'wuerfel'),a=[0,0,4,8][n],z=n>1?8:10;step({r:'wuerfel',m:vor?a+z/2:a+rnd(z+1),vage:vor?1:0})}
+ const na=tst(S,'nagel');if(na&&f.turn<(na>2?2:1))step({r:'nagel',x:na>1?2.5:2});
  wirkEnde(q,step);
  const keule=cs.some(c=>c.id=='keule');let dmg=Math.round(P*M)+nachhall(cs,f),halb=f.e=='scheuche'&&(k=='paar'||k=='zwei')||f.e=='hirsch'&&f.turn==0||f.e=='braut'&&cs.length>0&&k==f.lk;if(keule)halb=false;if(halb)dmg=Math.round(dmg/2);
  const prall=!keule&&f.e=='wurzel'&&dmg<rinde(f);if(prall)dmg=0;
@@ -150,7 +175,7 @@ function score(cs,S,vor){
 const hpMul=S=>1+.3*(S.st-1);
 function startFight(S,n,row){
  const e=FOE[n.f],h=Math.round((n.f=='boss'?ROWHP[7]:ROWHP[row]*e.h)*hpMul(S)/10)*10;
- S.f={e:n.f,t:n.t,hp:h,max:h,arm:0,turn:0,bl:0,swaps:3+(S.rel.includes('sand')?2:0),hand:[],draw:shuf(S.deck.map(c=>c.u)),disc:[]};S.scr='fight';fill(S)}
+ S.f={e:n.f,t:n.t,hp:h,max:h,arm:0,turn:0,bl:0,swaps:3+[0,2,3,4][tst(S,'sand')],mehr:tst(S,'sand')>2?2:0,hand:[],draw:shuf(S.deck.map(c=>c.u)),disc:[]};S.scr='fight';fill(S)}
 function fill(S){
  const f=S.f;while(f.hand.length<8+(f.mehr||0)){if(!f.draw.length){if(!f.disc.length)break;f.draw=shuf(f.disc);f.disc=[]}f.hand.push(f.draw.pop())}
  if(!f.hand.includes(f.web))f.web=0;if(f.e=='spinne'&&f.wt!=f.turn&&f.hand.length>5){f.wt=f.turn;f.web=pickR(f.hand)}}

@@ -27,6 +27,8 @@ const tal=r=>`<span class="tal"><img src="${relUri(r)}" alt=""></span>`;
 // ===== Kleine Marken für Wirkungen =====
 const ico={b:'M50 5L90 18C92 58 78 82 50 96C22 82 8 58 10 18Z',h:SH[3],c:'M50 6A44 44 0 1 0 50.1 6ZM50 28L72 50L50 72L28 50Z',w:'M8 34L58 34L58 14L94 46L58 76L58 58L8 58Z',l:SH[3]};
 const icon=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${ico[k]}" fill="currentColor" fill-rule="evenodd"/></svg>`;
+const kerbchen=n=>n>1?`<i class="tst" aria-hidden="true">${'<s></s>'.repeat(n)}</i>`:'';
+const talImg=(r,n)=>`<span class="tal tm tm-${n}"><img src="${relUri(r)}" alt="">${kerbchen(n)}</span>`;
 const zahl=n=>String(Math.round(n*100)/100).replace('.',',');
 const marke=(k,t,tt='')=>`<span class="mk mk-${k}"${tt?` title="${tt}"`:''}>${ico[k]?icon(k):''}${t}</span>`;
 // Beitrag einer Karte: Schritte mit gleichem i zusammenfassen
@@ -36,7 +38,7 @@ function beitrag(q,cs,S){
   if(c.id=='gold')o.c+=Math.min(25,Math.floor(Math.max(0,q.dmg-S.f.arm)/100));
   const k=kerbung(c,cs,S);o.bruch=k.bruch;o.neu=k.neu;o.wach=k.wach;return o})}
 // Multi in einer Marke, Punkte in einer, dann der Rest.
-const marken=o=>[(o.m||o.x>1||o.r)&&marke('m',[o.m||o.r&&!(o.x>1)?'+'+zahl(o.m||0):'',o.x>1?(o.vage?'×?':'×'+zahl(o.xz||o.x)):''].filter(Boolean).join(' '),'Multi'),(o.p||!(o.m||o.x>1||o.b||o.h||o.r||o.u))&&marke('p','+'+(o.p||0),'Punkte'),o.t&&marke('t',o.t),[o.b&&o.b<900&&marke('b',o.b,'Schutz'),o.h&&marke('h','+'+o.h,'Heilung'),o.c&&marke('c',(o.c<0?'−':'+')+Math.abs(o.c),'Münzen'),o.w&&marke('w','+'+o.w,'Tausch'),o.l&&marke('l','−'+o.l,'Leben')].filter(Boolean).join('')].filter(Boolean);
+const marken=o=>[(o.m||o.x>1||o.r&&!o.p)&&marke('m',[o.m||o.r&&!(o.x>1)?'+'+zahl(o.m||0):'',o.x>1?(o.vage?'×?':'×'+zahl(o.xz||o.x)):''].filter(Boolean).join(' '),'Multi'),(o.p||!(o.m||o.x>1||o.b||o.h||o.r||o.u))&&marke('p','+'+(o.p||0),'Punkte'),o.t&&marke('t',o.t),[o.b&&o.b<900&&marke('b',o.b,'Schutz'),o.h&&marke('h','+'+o.h,'Heilung'),o.c&&marke('c',(o.c<0?'−':'+')+Math.abs(o.c),'Münzen'),o.w&&marke('w','+'+o.w,'Tausch'),o.l&&marke('l','−'+o.l,'Leben')].filter(Boolean).join('')].filter(Boolean);
 // Riss über einer gewählten Karte, die beim Ausspielen zerbricht
 const BRUCH='<svg class="bruchlinie" viewBox="0 0 50 70"><path pathLength="1" d="M31 -2L25 9L33 18L22 29L30 39L19 50L26 59L20 72"/><path pathLength="1" d="M33 18L43 22L52 19M22 29L10 26L-2 32M30 39L41 46L52 45M19 50L9 54L-2 51"/></svg>';
 const schicksal=o=>o.bruch?marke('z','bricht'):o.wach?marke('z','erwacht'):o.neu?marke('z','wird neu'):'';
@@ -68,9 +70,9 @@ let GR=null;
 function gross(l,i=0,o={}){
  const G=document.querySelector('#gross'),e=l[i];GR={l,i,o};ton&&sfx('karte');if(e.c&&e.zu&&raetselhaft(e.c.id))return raetselGross(G,l);
  const T=e.zu?'Noch gesperrt':e.r?REL[e.r].n:nm(def(e.c)),d=e.c&&def(e.c);
- const unter=e.r?(e.zu?'':REL[e.r].erbe?'Geerbt, wirkt den ganzen Lauf':'Talisman, wirkt den ganzen Lauf'):d.n?`${stufeMarke(d.st)}${e.zu?'':` ${ART[d.a]}${d.w?'':` · ${SUIT[d.s].n}${d.v>98?'':' '+(RN[d.v]||d.v)}`}`}`:'';
+ const unter=e.r?(e.zu?'':REL[e.r].erbe?'Geerbt, wirkt den ganzen Lauf':`Talisman${e.st?`, Stufe ${ROEM[e.st]}`:''}, wirkt den ganzen Lauf`):d.n?`${stufeMarke(d.st)}${e.zu?'':` ${ART[d.a]}${d.w?'':` · ${SUIT[d.s].n}${d.v>98?'':' '+(RN[d.v]||d.v)}`}`}`:'';
  const kn=e.zu?'':o.knopf?.(e,i)||'';
- G.innerHTML=`<div class="gin"><div class="gk ${e.zu?'lock':''}">${e.r?`<span class="tal">${`<img src="${relUri(e.r)}" alt="">`}</span>`:card(e.c,'div')}</div><div class="gt"><h2>${T}</h2>${unter?`<p class="gu">${unter}</p>`:''}${e.zu?'<p class="gu">Steckt in den Packs.</p>':e.r?`<ul><li class="haupt"><span>${REL[e.r].t}</span></li></ul>`:`<ul>${erklaer(e.c)}</ul>${kerbLeiste(e.c)}`}<div class="gb">${l.length>1?'<button class="dark pf" data-a="gprev" aria-label="Vorige Karte">‹</button>':''}${kn?`<button class="red" data-a="gtu">${kn}</button>`:''}<button class="${kn?'dark':'red'}" data-a="gzu">${kn?'Zurück':'Schließen'}</button>${l.length>1?'<button class="dark pf" data-a="gnext" aria-label="Nächste Karte">›</button>':''}</div></div></div>`;
+ G.innerHTML=`<div class="gin"><div class="gk ${e.zu?'lock':''}">${e.r?talImg(e.r,e.st||1):card(e.c,'div')}</div><div class="gt"><h2>${T}</h2>${unter?`<p class="gu">${unter}</p>`:''}${e.zu?'<p class="gu">Steckt in den Packs.</p>':e.r?TST[e.r]?`<ul class="stufen">${TST[e.r].map((t,i)=>`<li class="${i+1==(e.st||1)?'jetzt':''}"><b>${ROEM[i+1]}</b><span>${t[2]}</span></li>`).join('')}</ul>`:`<ul><li class="haupt"><span>${REL[e.r].t}</span></li></ul>`:`<ul>${erklaer(e.c)}</ul>${kerbLeiste(e.c)}`}<div class="gb">${l.length>1?'<button class="dark pf" data-a="gprev" aria-label="Vorige Karte">‹</button>':''}${kn?`<button class="red" data-a="gtu">${kn}</button>`:''}<button class="${kn?'dark':'red'}" data-a="gzu">${kn?'Zurück':'Schließen'}</button>${l.length>1?'<button class="dark pf" data-a="gnext" aria-label="Nächste Karte">›</button>':''}</div></div></div>`;
  G.hidden=false}
 const grossZu=()=>{document.querySelector('#gross').hidden=true;GR=null};
 const grossDreh=n=>{if(GR)gross(GR.l,(GR.i+n+GR.l.length)%GR.l.length,GR.o)};
