@@ -19,6 +19,7 @@ jobs:
       - run: node tests/geraet.mjs
       - run: node tests/bot.mjs 90
       - run: node tests/bot.mjs zwei 90
+      - run: node tests/bot.mjs burg 90
 
   apk:
     name: Android-App

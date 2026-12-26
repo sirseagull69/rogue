@@ -20,7 +20,7 @@ fs.writeFileSync(path.join(B,'bau.sh'),bau);
 execFileSync('bash',['-e',path.join(B,'bau.sh')],{stdio:'inherit'});
 
 // 2. Einsortieren. Was im Hauptordner von dist liegt, bekommt hier seinen Platz
-const ORDNER={'regeln.js':'regeln','karten.js':'karten','motive.js':'karten','karten.css':'karten','gegner.js':'gegner','holz.js':'grafik','effekte.js':'grafik','spiel.js':'oberflaeche','stil.css':'oberflaeche','schluss.css':'oberflaeche'};
+const ORDNER={'regeln.js':'regeln','karten.js':'karten','motive.js':'karten','karten.css':'karten','regeln2.js':'regeln','burg.css':'oberflaeche','gegner.js':'gegner','holz.js':'grafik','effekte.js':'grafik','spiel.js':'oberflaeche','stil.css':'oberflaeche','schluss.css':'oberflaeche'};
 const BLEIBT=['gegner','figuren','orte','ton','grafik','packs','menue','karten','druck'],umzug={};
 for(const n of fs.readdirSync(D)){
  if(n=='index.html'||BLEIBT.includes(n))continue;

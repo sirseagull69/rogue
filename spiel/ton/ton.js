@@ -26,7 +26,9 @@ const DATEI = {
   'ruf-boss': [['ruf-boss'], .95], 'ruf-ratten': [['ruf-ratten'], .7], 'ruf-keiler': [['ruf-keiler'], .8],
   'ruf-schlange': [['ruf-schlange'], .55], 'ruf-fledermaus': [['ruf-fledermaus'], .7], 'ruf-wurm': [['ruf-wurm'], .8],
   'ruf-wurzel': [['ruf-wurzel'], .8], 'ruf-glocke': [['ruf-glocke'], .75], 'ruf-braut': [['ruf-braut'], .65],
-  'ruf-meiler': [['ruf-meiler'], .85]};
+  'ruf-meiler': [['ruf-meiler'], .85],
+  // Zombie-Burg
+  'ruf-torwache': [['ruf-torwache'], 0.8], 'ruf-meute': [['ruf-meute'], 0.8], 'ruf-koch': [['ruf-koch'], 0.8], 'ruf-magd': [['ruf-magd'], 0.65], 'ruf-folter': [['ruf-folter'], 0.85], 'ruf-ahnfrau': [['ruf-ahnfrau'], 0.7], 'ruf-speier': [['ruf-speier'], 0.85], 'ruf-gaukler': [['ruf-gaukler'], 0.65], 'ruf-koloss': [['ruf-koloss'], 0.95], 'ruf-drache': [['ruf-drache'], 0.9], 'ruf-nekro': [['ruf-nekro'], 0.65], 'ruf-tkoenig': [['ruf-tkoenig'], 1]};
 
 // Jedes Musikstück besteht aus Abschnitten (erst nur die Drehorgel, dann je Abschnitt ein neues Instrument, Mittelteil, großes Orchester, Ausklang).
 // Die Datei hält sie hintereinander, jeder ist ein eigenes MP3 mit gleich vielen Bytes.
@@ -41,6 +43,14 @@ const STUECKE = {
   fledermaus: [17.77777, 9, 586752, 293376], wurm: [24.82758, 8, 812544, 406272], wurzel: [22.15385, 8, 726528, 363264],
   glocke: [23.22581, 8, 761088, 380544], braut: [22.85715, 8, 749568, 374784], meiler: [19.20000, 9, 632064, 316032],
 };
+// Zombie-Burg: eigenes Thema, fünf Stücke für zwölf Gegner
+Object.assign(STUECKE, {
+burg: [20.00000, 8, 575904, 329088],
+  kueche: [19.45946, 9, 560448, 320256],
+  gruft: [24.82758, 8, 710976, 406272],
+  tkoenig: [23.42529, 10, 671328, 383616],
+  tkoenig2: [19.07033, 9, 549696, 314112],
+});
 // Zu jeder Kampfmusik m-<ort> gehört eine Druck-Ebene d-<ort>, einen Abschnitt lang, mit Pauken, Blech und Geigen
 const WETTERLAENGE = 13.2;
 
@@ -55,7 +65,13 @@ const ORTE = {
   glocke: ['glocke', 'wind', 1], braut: ['braut', 'moor', .6], meiler: ['meiler', 'feuer', 1],
   boss: ['boss', 'feuer', .7], boss2: ['boss2', 'feuer', 1.2],
   brunnen: ['brunnen', 'hoehle', 1], schnitzer: ['brunnen', 'feuer', .6], raben: ['brunnen', 'wind', .8],
-  kreuzweg: ['titel']};
+  kreuzweg: ['titel'],
+  // Zombie-Burg
+  burghof: ['burg', 'wind', .8], torwache: ['burg', 'wind', .7], koloss: ['burg', 'hoehle', .8], speier: ['burg', 'regen', 1],
+  meute: ['kueche', 'hoehle', .6], koch: ['kueche', 'feuer', 1], folter: ['kueche', 'feuer', .9], gaukler: ['kueche', 'wind', .3],
+  magd: ['gruft', 'wind', .7], ahnfrau: ['gruft', 'wind', .4], drache: ['gruft', 'hoehle', .8], nekro: ['gruft', 'moor', .7],
+  tkoenig: ['tkoenig', 'feuer', .6], tkoenig2: ['tkoenig2', 'feuer', 1.2],
+  rast2: ['rast', 'feuer', 1], haendler2: ['haendler', 'hoehle', .5], gruft: ['gruft', 'hoehle', .8], kapelle: ['gruft', 'wind', .5], spiegelsaal: ['gruft', 'hoehle', .6]};
 
 const geladen = {};   // Datei -> AudioBuffer, oder null wenn sie fehlt
 const laufend = {};   // Datei -> Promise
@@ -235,7 +251,7 @@ const TON = {
     noi(t, 1800, .7, .6, .1, 'bandpass', 400);
   },
   tod: t => { const e = datei('tod', t); osc(t, 170, 34, e ? .3 : .5, .8, 'sawtooth', .02); if (!e) noi(t, 700, 1, .6, .7, 'lowpass', 90); trommel(t + .42, .9, 40); },
-  ruf: (t, e) => { if (e == 'boss2') e = 'boss'; if (!datei('ruf-' + e, t)) RUF[e]?.(t); else if (e == 'boss') { trommel(t + .05, .7, 40); ducken(.5, 1); } },
+  ruf: (t, e) => { if (e == 'boss2') e = 'boss'; if (e == 'tkoenig') { trommel(t + .05, .8, 38); ducken(.5, 1.2); } if (!datei('ruf-' + e, t)) RUF[e]?.(t); else if (e == 'boss') { trommel(t + .05, .7, 40); ducken(.5, 1); } },
   block: t => { if (datei('block', t)) return void holz(t, 150, .3); for (const m of [1, 2.4, 4.1]) osc(t, 420 * m, 415 * m, .26 / m ** .5, .28); holz(t, 150, .5); },
   // Eisenband schließt sich um eine glühende Karte: selten, darf groß sein
   haerten: t => {

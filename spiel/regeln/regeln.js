@@ -129,7 +129,7 @@ function score(cs,S,vor){
  let reif=0;let[P,M]=comboBase(k,S),bl=f.rest||0,heal=0,self=0,swaps=0,coin=0,vage=false;const steps=[];
  const half=f.hp<f.max/2,step=o=>{P+=o.p||0;M+=o.m||0;if(o.x)M*=o.x;M=Math.round(M*10)/10;steps.push({...o,P,M})};
  const q={cs,S,f,k,v,half,steps,vor,rest:f.hand.filter(u=>!cs.some(c=>c.u==u)).map(u=>byU(S,u)).filter(Boolean),vage:()=>{vage=true}};
- cs.forEach((c,i)=>{const d=def(c),o={i,p:f.e=='licht'&&d.s>1?0:PT(v[i]),m:4*(c.pl||0),b:0,h:0,c:0,w:0,l:0};let x=1;
+ cs.forEach((c,i)=>{const d=def(c),o={i,p:f.e=='licht'&&d.s>1||f.e=='ahnfrau'&&!c.k&&!c.tot?0:PT(v[i]),m:4*(c.pl||0),b:0,h:0,c:0,w:0,l:0};let x=1;
   if(d.w)o.m+=4;else{if(d.s==0)o.p+=5;if(d.s==1)o.b+=3;if(d.s==2)o.c++;if(d.s==3&&f.e!='pest')o.h+=2}
   o.p+=5*c.k;const bm=tst(S,'baum');if(bm){o.m+=(bm>2?2:1)*c.k;if(bm>1)o.p+=5*c.k}
   // Letzter Schlag zählt hoch: die erste reife Karte ×2, mit der zweiten ×3 und so weiter. zeig = Faktor, der auf der Karte steht
@@ -167,7 +167,7 @@ function score(cs,S,vor){
  if(has('wuerfel')){vage=true;const n=tst(S,'wuerfel'),a=[0,0,4,8][n],z=n>1?8:10;step({r:'wuerfel',m:vor?a+z/2:a+rnd(z+1),vage:vor?1:0})}
  const na=tst(S,'nagel');if(na&&f.turn<(na>2?2:1))step({r:'nagel',x:na>1?2.5:2});
  wirkEnde(q,step);
- const keule=cs.some(c=>c.id=='keule');let dmg=Math.round(P*M)+nachhall(cs,f),halb=f.e=='scheuche'&&(k=='paar'||k=='zwei')||f.e=='hirsch'&&f.turn==0||f.e=='braut'&&cs.length>0&&k==f.lk;if(keule)halb=false;if(halb)dmg=Math.round(dmg/2);
+ const keule=cs.some(c=>c.id=='keule');let dmg=Math.round(P*M)+nachhall(cs,f),halb=f.e=='speier'&&cs.length<4||f.e=='scheuche'&&(k=='paar'||k=='zwei')||f.e=='hirsch'&&f.turn==0||f.e=='braut'&&cs.length>0&&k==f.lk;if(keule)halb=false;if(halb)dmg=Math.round(dmg/2);
  const prall=!keule&&f.e=='wurzel'&&dmg<rinde(f);if(prall)dmg=0;
  if(f.e=='meiler'&&cs.length>4)self+=5;
  return{k,P,M,dmg,bl,heal,self,swaps,coin,steps,vage,halb,prall}}
@@ -250,7 +250,7 @@ function foeAct(S){
   if(f.e=='fledermaus'&&o.d){o.heil=Math.min(f.max-f.hp,Math.round(f.max*.08));f.hp+=o.heil}
   if(f.e=='wurm'&&f.turn%2&&f.hand.length){o.frass=pickR(f.hand);f.hand=f.hand.filter(u=>u!=o.frass)}}
  if(i.t=='d')f.arm=i.v;if(i.t=='h')f.hp=Math.min(f.max,f.hp+i.v);
- if(i.t=='k'){o.d=Math.max(0,(f.e=='boss'?8:4)-f.bl);S.hp=Math.max(0,S.hp-o.d);shuf(f.hand.slice()).slice(0,i.v).forEach(u=>{const c=byU(S,u);if(!c.fest)c.k=Math.min(VOLL-1,c.k+1)})}
+ if(i.t=='k'){o.d=Math.max(0,kSchaden(f)-f.bl);S.hp=Math.max(0,S.hp-o.d);shuf(f.hand.slice()).slice(0,i.v).forEach(u=>{const c=byU(S,u);if(!c.fest&&!c.tot)c.k=Math.min(VOLL-1,c.k+1)})}
  f.bl=0;f.turn++;fill(S);return o}
 function swap(S,us){const f=S.f;f.swaps--;f.hand=f.hand.filter(u=>!us.includes(u));fill(S);f.disc.push(...us)}
 function cardOffer(S,meta,n,leg){

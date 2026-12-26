@@ -20,7 +20,7 @@ const CR='<svg class="riss" viewBox="0 0 50 70"><path d="M50 14L36 22L40 30L24 3
 const wirk=d=>`<span class="wk" style="--wz:${wirkBreite(d)}"><b${d.g[0].length>3?` class="lg${d.g[0].length>5?' xl':''}"`:''}>${d.g[0]}</b>${d.g[1]?` <i>${d.g[1]}</i>`:''}${d.g[2]?`<small>${d.g[2]}</small>`:''}</span>`;
 // Eine Karte als HTML. tag button oder div, x = weitere Attribute
 const card=(c,tag='button',x='')=>{const d=def(c),st=stage(c),sp=!!d.n;
- return`<${tag} class="card s${c.fest?'0 fest':st}${sp?` sp a-${d.a}`:' blatt'}${d.st?' st-'+d.st:''}${c.wach?' wach':''}${d.st==4?' leg':''}${d.w?' jo':''}${c.ed?' ed ed-'+c.ed:''}" style="--c:${SUIT[d.s].c}" ${x} aria-label="${nm(d)}${sp?', '+d.t:''}, ${c.fest?'unzerbrechlich':c.k+' Kerben'}"><img src="${cardUri(c.id)}" alt="" draggable="false"><span class="ecke"><b>${RK(d.v)}</b>${d.w?'':`<em style="background-image:url(&quot;${suitUri(d.s)}&quot;)"></em>`}</span>${sp?wirk(d):`<span class="ecke u"><b>${RK(d.v)}</b>${d.v<11?'':`<em style="background-image:url(&quot;${suitUri(d.s)}&quot;)"></em>`}</span>`}<span class="kb">${'<i></i>'.repeat(Math.min(3,c.k))}</span>${st>1&&!c.fest?CR:''}${d.st>1||c.ed?'<q><i></i></q>':''}</${tag}>`};
+ return`<${tag} class="card s${c.fest?'0 fest':st}${sp?` sp a-${d.a}`:' blatt'}${d.st?' st-'+d.st:''}${c.wach?' wach':''}${d.st==4?' leg':''}${d.w?' jo':''}${c.tot?' untot':''}${c.ed?' ed ed-'+c.ed:''}" style="--c:${SUIT[d.s].c}" ${x} aria-label="${nm(d)}${sp?', '+d.t:''}, ${c.tot?'untot':c.fest?'unzerbrechlich':c.k+' Kerben'}"><img src="${cardUri(c.id)}" alt="" draggable="false"><span class="ecke"><b>${RK(d.v)}</b>${d.w?'':`<em style="background-image:url(&quot;${suitUri(d.s)}&quot;)"></em>`}</span>${sp?wirk(d):`<span class="ecke u"><b>${RK(d.v)}</b>${d.v<11?'':`<em style="background-image:url(&quot;${suitUri(d.s)}&quot;)"></em>`}</span>`}<span class="kb">${'<i></i>'.repeat(Math.min(3,c.k))}</span>${st>1&&!c.fest?CR:''}${c.tot?`<i class="tt"></i><b class="tm5">+${UNTOT_M}<small>Multi</small></b>`:''}${d.st>1||c.ed?'<q><i></i></q>':''}</${tag}>`};
 const rueck=(tag,x,q)=>`<${tag} class="card back g${q}" ${x} style="background-image:url(&quot;${rueckUri()}&quot;)" aria-label="Verdeckte Karte, antippen zum Umdrehen"></${tag}>`;
 const tal=r=>`<span class="tal"><img src="${relUri(r)}" alt=""></span>`;
 
@@ -57,13 +57,14 @@ function erklaer(c){
  if(c.ed)l.push(zeile(c.ed=='g'?'p':'m',{g:'+20',b:'+4',s:'×1,4'}[c.ed],`Folie ${ED[c.ed][0]}: ${ED[c.ed][1]}`));
  if(c.pl)l.push(zeile('m','+'+4*c.pl,'Schon wiedergeboren, das bleibt'));
  if(SPEC[c.id]?.wach)l.push(wachZeile(c));
- if(c.fest)l.push(zeile('p','+'+5*k,'Drei Kerben, die bleiben'),zeile('b','Fest','Unzerbrechlich. Bekommt keine Kerben, zerbricht nie. Kein Letzter Schlag'));
+ if(c.tot)l.push(zeile('m','+'+UNTOT_M,'Untot: +'+UNTOT_M+' Multi, bekommt keine Kerben und zerbricht nie',1),zeile('l','−'+BISS,'Bleibt sie nach dem Angriff auf deiner Hand liegen, beißt sie dich'));
+ else if(c.fest)l.push(zeile('p','+'+5*k,'Drei Kerben, die bleiben'),zeile('b','Fest','Unzerbrechlich. Bekommt keine Kerben, zerbricht nie. Kein Letzter Schlag'));
  else if(k>1&&schlaeft(c))l.push(zeile('z','×2','Beim nächsten Ausspielen: Multi ×2, dann erwacht sie'));
  else if(k&&schlaeft(c))l.push(zeile('p','+'+5*k,'Eine Kerbe'));
  else if(k==3)l.push(zeile('z','×2','Letzter Schlag: Multi ×2, dann zerbricht sie. Zwei solche Karten im selben Zug geben ×3, drei ×4'));
  else if(k)l.push(zeile('p','+'+5*k,`${k} ${k>1?'Kerben':'Kerbe'}. Beim 4. Mal schlägt sie doppelt zu und zerbricht`));
  return l.join('')}
-const kerbLeiste=c=>c.fest?'':`<div class="kl" role="img" aria-label="${c.k} von 4 Kerben">${[0,1,2,3].map(i=>`<i class="${i<c.k?'v':''}${i==3?' e':''}"></i>`).join('')}<span>${c.k?c.k+' von 4 Kerben':'Noch keine Kerbe'}</span></div>`;
+const kerbLeiste=c=>c.fest||c.tot?'':`<div class="kl" role="img" aria-label="${c.k} von 4 Kerben">${[0,1,2,3].map(i=>`<i class="${i<c.k?'v':''}${i==3?' e':''}"></i>`).join('')}<span>${c.k?c.k+' von 4 Kerben':'Noch keine Kerbe'}</span></div>`;
 let GR=null;
 // l = Liste aus {c:Karte} oder {r:Talisman} (dazu optional zu:1 = gesperrt), i = Start,
 // o = {knopf:(eintrag,i)=>Text oder '', tu:(eintrag,i)}
