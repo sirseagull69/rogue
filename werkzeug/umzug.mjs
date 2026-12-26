@@ -12,12 +12,15 @@ if(!fs.existsSync(path.join(P1,'basis/bau.sh')))raus(`${P1}/basis/bau.sh fehlt.`
 const T=fs.mkdtempSync(path.join(os.tmpdir(),'umzug-')),B=path.join(T,'basis'),D=path.join(T,'dist');
 fs.cpSync(path.join(P1,'basis'),B,{recursive:true});
 let bau=fs.readFileSync(path.join(B,'bau.sh'),'utf8').replaceAll('/mnt/project-files/phase1',P1).replaceAll('/home/user/kerbholz',B).replaceAll('/home/user/dist',D).replaceAll('/home/user/druck',path.join(T,'druck')).replaceAll('/tmp/messen_neu.js',path.join(T,'messen.js'));
+// Die Kartenbilder packt Phase 1 nur wegen der Dateigrenze im Artifact zusammen. Hier bleiben sie einzeln.
+const paket=/^python3 .*\/kartenbuendel\.py .*$/gm;if((bau.match(paket)||[]).length!=1)raus('Der Schritt kartenbuendel.py in bau.sh sieht anders aus als erwartet.');
+bau=bau.replace(paket,'');
 if(bau.includes('/home/user/'))raus('bau.sh benutzt einen neuen festen Ordner, bitte oben in der Liste ergänzen.');
 fs.writeFileSync(path.join(B,'bau.sh'),bau);
 execFileSync('bash',['-e',path.join(B,'bau.sh')],{stdio:'inherit'});
 
 // 2. Einsortieren. Was im Hauptordner von dist liegt, bekommt hier seinen Platz
-const ORDNER={'regeln.js':'regeln','karten.js':'karten','motive.js':'karten','karten.css':'karten','gegner.js':'gegner','holz.js':'grafik','effekte.js':'grafik','spiel.js':'oberflaeche','stil.css':'oberflaeche','schluss.css':'oberflaeche'};
+const ORDNER={'regeln.js':'regeln','karten.js':'karten','motive.js':'karten','karten.css':'karten','regeln2.js':'regeln','burg.css':'oberflaeche','gegner.js':'gegner','holz.js':'grafik','effekte.js':'grafik','spiel.js':'oberflaeche','stil.css':'oberflaeche','schluss.css':'oberflaeche'};
 const BLEIBT=['gegner','figuren','orte','ton','grafik','packs','menue','karten','druck'],umzug={};
 for(const n of fs.readdirSync(D)){
  if(n=='index.html'||BLEIBT.includes(n))continue;

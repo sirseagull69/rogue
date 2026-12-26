@@ -10,8 +10,8 @@
 // Nichts hier benutzt Filter oder animiert etwas anderes als transform und opacity, damit das iPad mitkommt.
 var packOeffnen;
 {
-const B='packs/bilder/',FARBE=[0,[BONE,'#e9c58e'],['#dff1ff','#8fc4ee',BONE],['#ead4ff','#a765e6',BONE],['#ffe39a','#f0bd4d',HOT],['#ffb9a4','#ff3d2e','#8c0d16'],['#ffe39a','#f0bd4d',HOT],['#e4fcff','#6ff0ff','#1f7fd0']],NAMEN=['','Gewöhnlich','Selten','Episch','Legendär','Vermacht','Geheim','Mythisch'],RAHMEN={holz:.259,eisen:.259,blut:.253,lauf:.294};
-const VOLK={holz:{c:['#b0743e','#86522c',INK],t:'span',s:22},eisen:{c:['#a8b4c0','#ecb03e','#ffd678'],t:'span',s:13},blut:{c:[RED,'#ff8a5c','#ffd678'],t:'glut',s:15},lauf:{c:['#4a7042','#e2c896',BONE],t:'span',s:16}};
+const B='packs/bilder/',FARBE=[0,[BONE,'#e9c58e'],['#dff1ff','#8fc4ee',BONE],['#ead4ff','#a765e6',BONE],['#ffe39a','#f0bd4d',HOT],['#ffb9a4','#ff3d2e','#8c0d16'],['#ffe39a','#f0bd4d',HOT],['#e4fcff','#6ff0ff','#1f7fd0']],NAMEN=['','Gewöhnlich','Selten','Episch','Legendär','Vermacht','Geheim','Mythisch'],RAHMEN={holz:.136,eisen:.157,blut:.158,lauf:.157};
+const VOLK={holz:{c:['#a8202c','#d8c8b0',INK],t:'span',s:22},eisen:{c:['#a8b4c0','#ecb03e','#ffd678'],t:'span',s:13},blut:{c:[RED,'#ff8a5c','#ffd678'],t:'glut',s:15},lauf:{c:['#4a7042','#e2c896',BONE],t:'span',s:16}};
 const talisman=o=>o.key[0]=='r',rar=o=>{if(typeof stufe=='function')return stufe(o.key)||1;const d=talisman(o)?0:SPEC[baseId(o.key.slice(2))];return talisman(o)?2:d?.st||(d?.l?4:o.key.includes('|')?2:1)},name=o=>o.c?nm(def(o.c)):REL[o.key.slice(2)].n;
 const gesicht=(o,tag,x)=>talisman(o)?`<${tag} class="card talk" ${x} aria-label="${name(o)}"><img src="${relUri(o.key.slice(2))}" alt=""><span class="wk" style="font:600 calc(var(--cw)*.108)/1.1 Grenze,serif;min-height:38%">${REL[o.key.slice(2)].t}</span></${tag}>`:card(o.c,tag,x);
 const bilder={};const lade=n=>bilder[n]||(bilder[n]=(()=>{const i=new Image;i.src=B+n+'.webp';lade.b=[...lade.b||[],i];return i.decode().catch(()=>0)})());
@@ -20,8 +20,8 @@ const bild=(n,k='',x='')=>`<img class="${k}" src="${B}${n}.webp" alt="" ${x}>`,b
 const HOEHE=[0,1,2,3,4,6,4.2,5],hoehe=o=>HOEHE[rar(o)],LEITER_LICHT=[1,2,3,4,7,5];
 const RUCKE=5;
 // Der Deckel hängt am Ende des Risses fest und klappt mit jedem Ruck weiter hoch. Er bleibt immer ein ganzes Stück
-const WINKEL=[0,5,10,16,23,32],RAND={holz:[.07,.92],eisen:[.045,.957],blut:[.07,.925],lauf:[.15,.87]};
-const klapp=k=>`rotate(${P.ri*WINKEL[k]}deg)`,licht=(k,m=1)=>k?`rotate(${-P.ri*(12-k*2.4)}deg) scale(${(.6+k*.07)*m},${(.3+k*.12)*m})`:'scale(.4,.05)';
+const WINKEL=[0,5,10,16,23,32],RAND={holz:[.05,.95],eisen:[.05,.95],blut:[.02,.98],lauf:[.04,.96]};
+const klapp=k=>`rotate(${P.ri*WINKEL[k]}deg)`,licht=(k,m=1)=>k?`rotate(${-P.ri*(12-k*2.4)}deg) scale(${(.42+k*.106)*m},${(.3+k*.12)*m})`:'scale(.4,.05)';
 let P=null; // das offene Pack
 
 // ----- Zeit: ein Tipp während einer Bewegung spult vor. Ist das Pack weg, bleibt jeder alte Ablauf einfach stehen -----
@@ -51,12 +51,13 @@ packOeffnen=async function(o){
  // Schwache zuerst, bei gleicher Stufe Doppelte vor Neuen
  const folge=o.it.map((_,i)=>i).sort((a,b)=>hoehe(o.it[a])-hoehe(o.it[b])||(o.it[b].sp||0)-(o.it[a].sp||0));
  P={...o,best,leiter,folge,anis:new Set,offen:new Set,stufe:'landen',n:0,ri:1,fx:0,fy:0,fluege:[],doppelt:0,sp:(meta.sp||0)-spSumme};
- app.innerHTML=`<div class="open pk pk-${o.ty}" style="--fu:${(1-RAHMEN[o.ty]-.085)*100}%"><div class="pk-welt">${bild('tisch-'+o.ty,'pk-tisch')}
+ app.innerHTML=`<div class="open pk pk-${o.ty}" style="--fu:${(1-RAHMEN[o.ty]-.045)*100}%"><div class="pk-welt">${bild('tisch-'+o.ty,'pk-tisch')}
 <div class="pk-kopf"><h2></h2><span class="pk-spaene" ${spSumme?'':'hidden'}>${bild('span')}<b>${P.sp}</b></span></div>
 <div class="pk-buehne"><div class="pk-licht">${bild('schein-1','pk-schein')}<div class="pk-dreh">${bild('strahl-'+best)}</div></div>
 <div class="pk-dunkel"></div><div class="pk-pack pk-hinter"></div><div class="pk-stapel"></div>
 <button class="pk-pack pk-vorn" aria-label="Pack aufreißen"><span class="pk-kipp">
 <span class="pk-faecher">${leiter.map(i=>bild('faecher-'+i)).join('')}</span>
+<span class="pk-rein"><img src="${rueckUri()}" alt=""><img src="${rueckUri()}" alt=""><img src="${rueckUri()}" alt=""></span>
 <span class="pk-zerr"><img class="pk-deckel" src="${B}pack-${o.ty}-o.webp" alt=""></span>${bild(`pack-${o.ty}-u`,'pk-u')}${bild('pack-'+o.ty,'pk-ganz')}<span class="pk-glanz">${bild(`pack-${o.ty}-h`)}</span></span></button>
 <div class="pk-name"></div><div class="pk-ablage"></div><div class="pk-fan"></div></div>
 <div class="pk-fuss"></div></div><div class="pk-blitz"></div></div>`;
@@ -84,7 +85,7 @@ async function ruettel(){const p=P;while(P==p&&p.stufe=='zu'){await new Promise(
 // ----- Aufreißen: fünf Rucke. Der Finger zieht sie einzeln, ein Tipp reißt sie im Lauf -----
 function greif(el){let x0=0,y0=0;
  const finger=e=>{P.fx=Math.max(-1,Math.min(1,(e.clientX/innerWidth-.5)*2.2));P.fy=Math.max(-1,Math.min(1,(e.clientY/innerHeight-.5)*2))};
- el.addEventListener('pointerdown',e=>{if(!P)return;finger(e);if(P.stufe!='zu'||!e.target.closest('.pk-pack'))return;P.zieht=1;P.gezogen=0;x0=e.clientX;y0=e.clientY;P.ri=0;try{el.setPointerCapture(e.pointerId)}catch{}});
+ el.addEventListener('pointerdown',e=>{if(!P)return;finger(e);if(P.stufe!='zu'||!e.target.closest('.pk-pack'))return;P.zieht=1;P.gezogen=0;sfx('packgriff');ani(q('.pk-vorn .pk-ganz'),[{transform:'none'},{transform:'scale(1.025,.975)',offset:.4},{transform:'none'}],{duration:180});x0=e.clientX;y0=e.clientY;P.ri=0;try{el.setPointerCapture(e.pointerId)}catch{}});
  el.addEventListener('pointermove',e=>{if(!P)return;finger(e);if(!P.zieht||P.stufe!='zu')return;const dx=e.clientX-x0;if(!P.n){if(Math.abs(dx)<8)return;P.ri=dx>0?1:-1;P.gezogen=1} // Richtung steht erst mit dem ersten Ruck fest
   const weg=dx*P.ri/(q('.pk-vorn').offsetWidth*.68);while(P.n<RUCKE&&weg>(P.n+.55)/RUCKE)ruck();if(P.n&&P.n<RUCKE)q('.pk-zerr').style.transform=`rotate(${P.ri*Math.max(0,Math.min(1,weg*RUCKE-P.n+.45))*3}deg)`;if(P.n>=RUCKE){P.zieht=0;knall()}});
  const los=e=>{if(!P)return;if(P.gezogen){P.los=performance.now();P.gezogen=0}if(e.pointerType!='mouse')P.fx=P.fy=0;if(P.zieht){P.zieht=0;if(P.stufe=='zu'&&P.ri)rest()}};el.addEventListener('pointerup',los);el.addEventListener('pointercancel',los)}
@@ -118,12 +119,12 @@ async function knall(){if(P.stufe=='auf')return;P.stufe='auf';titel('');const o=
  const L=q('.pk-licht');L.classList.add('an');ani(q('.pk-schein'),[{opacity:1,transform:'scale(1.25)'},{opacity:.8,transform:'none'}],{duration:500,fill:'both'});ani(q('.pk-dreh img'),[{transform:'scale(.1)'},{transform:'scale(1.12)',offset:.4},{transform:'none'}],{duration:620,easing:'ease-out'});
  ani(pack,[{transform:'scale(1.2,.72) translateY(16%)'},{transform:'scale(.95,1.06)',offset:.5},{transform:'none'}],{duration:320,easing:'ease-out'});await warte(gold?240:170);
  // Der Stapel steigt aus der Öffnung, hängt kurz in der Luft und kracht auf den Tisch
- const S=q('.pk-stapel');S.classList.add('da');const[a,b,cw]=mitte(S),k=w*.6/cw,top=my-h*.42;sfx('packwusch',.7);
+ const S=q('.pk-stapel');S.classList.add('da');const[a,b,cw]=mitte(S),k=w*.8/cw,top=my-h*.42;sfx('packblatt');
  await ani(S,[{transform:`translate(${x-a}px,${my+h*.3-b}px) scale(${k})`},{transform:`translate(${x-a}px,${top-b}px) scale(${k*1.08}) rotate(-3deg)`}],{duration:300,easing:'cubic-bezier(.15,.75,.3,1)',bleib:1});if(ohneBew)await warte(200);
  ani(pack,[{transform:'none'},{transform:'translateY(-3%) scale(1.03)',offset:.2},{transform:'translateY(115vh) rotate(9deg)'}],{duration:480,easing:'ease-in',fill:'both'}).then(()=>pack.remove());
  await ani(S,[{transform:`translate(${x-a}px,${top-b}px) scale(${k*1.08}) rotate(-3deg)`},{transform:`translate(${(x-a)*.5}px,${(top-b)*.8}px) scale(1.32) rotate(4deg)`}],{duration:230,easing:'cubic-bezier(.2,.6,.4,1)',bleib:1});
  await ani(S,[{transform:`translate(${(x-a)*.5}px,${(top-b)*.8}px) scale(1.32) rotate(4deg)`},{transform:'none'}],{duration:130,easing:'cubic-bezier(.6,0,1,.6)'});
- S.getAnimations().forEach(e=>e.cancel());const[sx,sy,sw,sh]=mitte(S);sfx('packstempel',1.1);sfx('packlanden');brumm(22);stoss(1.05,320);ring(sx,sy,sw*1.15,BONE,.45);burst(sx,sy+sh*.42,20,{v:640,g:800,s:15,l:.6,a0:3.1,a1:6.3,c:[INK,V.c[0],BONE]});
+ S.getAnimations().forEach(e=>e.cancel());const[sx,sy,sw,sh]=mitte(S);sfx('packstapel');brumm(22);stoss(1.05,320);ring(sx,sy,sw*1.15,BONE,.45);burst(sx,sy+sh*.42,20,{v:640,g:800,s:15,l:.6,a0:3.1,a1:6.3,c:[INK,V.c[0],BONE]});
  [...S.children].forEach((e,i,L)=>ani(e,[{transform:`rotate(${(i-(L.length-1)/2)*7}deg) translateX(${(i-(L.length-1)/2)*10}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,1.4,.4,1)'}));
  L.classList.add('ruhig');o.el.classList.remove('bereit','reisst');await warte(180);q('.pk-hinter')?.remove();o.stufe='karten';ablauf()}
 
@@ -172,7 +173,7 @@ async function selten(o,k,r){const[x,y,w]=mitte(k),L=q('.pk-licht'),F=FARBE[r],e
  ani(L,[{opacity:.3},{opacity:1}],{duration:ms,fill:'both'});const kf=[{transform:'none'}],z=N*4+1;for(let i=1;i<=z;i++){const a=i*.55,v=i%2?1:-1;kf.push({transform:`translate(${v*a}px,${-i*1.5}px) rotate(${v*a*.55}deg) scale(${1+i*.009})`})}ani(k,kf,{duration:ms,bleib:1});
  for(let i=0;i<N;i++){burst(x+rn(-w*.4,w*.4),y+w*.6,3+i*2,{t:'glut',c:F,v:240+i*50,g:-260,s:9+i,l:.7});if(ep)stoss(1+i*.005,130);await warte(140)}
  k.getAnimations().forEach(a=>a.cancel());sfx('packwusch',.9);await wirbel(k,ep?5:3,ep?200:230,ep?-60:-46);
- sfx('packselten');sfx('packstempel',ep?1.2:.9);if(ep)sfx('packknall',.55);brumm(ep?35:20);blitz(ep?.5:.28,ep?280:200);stoss(ep?1.085:1.05,ep?440:340);ring(x,y,w*1.25,F[1],.55);nach(90,()=>ring(x,y,w*1.6,F[0],.5));if(ep)nach(190,()=>ring(x,y,w*2.1,F[1],.6));stern(x,y,w*(ep?1.6:1.25),F[0],.3,17);burst(x,y,ep?60:36,{t:'glut',c:F,v:ep?860:640,g:220,s:14,l:1.1});burst(x,y,ep?22:12,{v:640,s:19,l:.7});
+ sfx('packselten',ep);sfx('packstempel',ep?1.2:.9);if(ep)sfx('packknall',.55);brumm(ep?35:20);blitz(ep?.5:.28,ep?280:200);stoss(ep?1.085:1.05,ep?440:340);ring(x,y,w*1.25,F[1],.55);nach(90,()=>ring(x,y,w*1.6,F[0],.5));if(ep)nach(190,()=>ring(x,y,w*2.1,F[1],.6));stern(x,y,w*(ep?1.6:1.25),F[0],.3,17);burst(x,y,ep?60:36,{t:'glut',c:F,v:ep?860:640,g:220,s:14,l:1.1});burst(x,y,ep?22:12,{v:640,s:19,l:.7});
  ani(q('.pk-dreh img'),[{transform:'scale(.2)'},{transform:'scale(1.15)',offset:.35},{transform:'none'}],{duration:460,easing:'ease-out'});schild(o);nach(ep?900:700,()=>{ani(L,[{opacity:1},{opacity:.42}],{duration:400,fill:'both'});if(ep)ani(q('.pk-dunkel'),[{opacity:.8},{opacity:0}],{duration:400,fill:'both'})})}
 // Aufgedeckte Karte wandert klein in die Ablage
 function ablegen(k,von){schildWeg();const c=k.querySelector('.pk-vor>.card'),A=q('.pk-ablage'),alt=[...A.children];kippe(null);sfx('packkarte');const s=document.createElement('div');s.className='pk-slot';

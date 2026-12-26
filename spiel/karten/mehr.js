@@ -140,6 +140,13 @@ const GEHEIM={
  teufel:['Der Handel',2,13,'m',['×1','Multi','je 10 Münzen'],'Verschlingt alle deine Münzen. Je 10 davon steigt der Multi um ×1','Er kommt, wenn hundert Münzen klimpern.','Du hattest 100 Münzen auf einmal'],
  hall:['Der Nachhall',3,12,'p',['Noch mal','','letzter Schaden'],'Der Schaden aus deinem letzten Zug in diesem Kampf schlägt noch einmal mit zu','Schlag zu, bis man es fünfstellig hört.','Du hast mit einem Zug 10.000 Schaden gemacht']};
 for(const k in GEHEIM){const[n,s,v,a,g,t,hinweis,tat]=GEHEIM[k];SPEC[k]={n,s,v,a,g,t,st:6,l:1,u:1,geheim:1,hinweis,tat};if(typeof KARTEN_DA=='undefined'||KARTEN_DA.includes(k))POOL.push(k)}
+// Ab Legendär zeigt die kleine Karte nur die erste Zeile (Rest in der großen Ansicht). Darum steht hier die Bedingung vorn: "+2 je Kerbe"
+const KURZ={eibe:['+2','je Kerbe','Multi, im ganzen Zug'],esel:['+1','je 4 Münzen','Multi'],fresser:['×2','je Opfer','Multi'],hel:['Tote','zählen','als Punkte mit'],puppen:['+3','je Handkarte','Multi'],
+ schnitter:['×2','je Reife','Multi, auf der Hand'],vetter:['+4','je Joker','Multi, im ganzen Deck'],zerteilt:['×10','zu fünft','Multi, nur Spezialkarten'],narr:['Echo','','der Karte davor'],ruebe:['Könige','','aus allen Karten'],
+ ahnen:['Echo','von allen','Karten davor'],testament:['Kombi','stärker','im ganzen Lauf'],urholz:['×1,2','je Kerbe','Multi, im ganzen Zug'],boese7:['×2','je Sieben','Multi, im ganzen Zug'],kahl:['Fällt','die Hand',''],
+ eisen:['Härtet','davor',''],teufel:['Münzen','zu Multi','×1 mehr je 10'],urwald:['+1','je 3 Karten','Multi, im ganzen Deck'],
+ nidhogg:['+1','je Bruch','Multi, im ganzen Lauf'],jagd:['+2','je Handkarte','Multi'],nornen:['×1,5','zu dritt','Multi'],rheingold:['+1','je Münze','Punkte'],esche:['+4','in der Hand','Multi, nicht ausspielen']};
+for(const k in KURZ){SPEC[k].g=KURZ[k];const w=SPEC[k].wach;if(w)w.g=[{nidhogg:'+3',jagd:'+5',nornen:'×4',rheingold:'+4',esche:'×2'}[k],...KURZ[k].slice(1)]}
 // Eine Tat ist vollbracht. Die Oberfläche zeigt sie beim nächsten Bildschirm (mehr-ui.js) und schaltet dann frei
 const tatVoll=(S,id)=>{if(S.tut||!POOL.includes(id))return;S.tat??=[];if(!S.tat.includes(id))S.tat.push(id)};
 if(PACK.blut)PACK.blut.t='4 Karten, eine davon mindestens legendär';

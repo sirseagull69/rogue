@@ -24,7 +24,7 @@ Die Speicherschlüssel `kerbholz-meta` und `kerbholz-run2` bleiben, sonst sind S
 ## Ausprobieren
 
 - Browser: `npx http-server spiel`, zwei Bildschirme mit `?zwei` an der Adresse
-- Tests: `node tests/geraet.mjs`, `node tests/bot.mjs`, `node tests/bot.mjs zwei`
+- Tests: `node tests/geraet.mjs`, `node tests/bot.mjs`, `node tests/bot.mjs zwei`, `node tests/bot.mjs burg` (Zombie-Burg)
 - App: Jeder Stand auf `main` baut die [Testfassung](../../releases/tag/test) mit `spiel.apk`
 
 ## Bis zum endgültigen Umzug
