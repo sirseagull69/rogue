@@ -2,7 +2,7 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';
 const req=createRequire(import.meta.url);let pw;try{pw=req('playwright')}catch{pw=req('/opt/node22/lib/node_modules/playwright')}
 export const REPO=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const R=path.join(REPO,'spiel'),ART={html:'text/html',js:'text/javascript',css:'text/css',mp3:'audio/mpeg',webp:'image/webp',png:'image/png',woff2:'font/woff2'};
+const R=path.join(REPO,'spiel'),ART={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',mp3:'audio/mpeg',webp:'image/webp',png:'image/png',woff2:'font/woff2'};
 export async function start({zwei,geraet,breite=390,hoehe=844,stand={}}={}){
  const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(R)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ART[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
  const b=await pw.chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),c=await b.newContext({viewport:{width:breite,height:hoehe}}),fehler=[],datei={...stand};

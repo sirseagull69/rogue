@@ -6,6 +6,8 @@ APP=$(python3 -c "import json;print(json.load(open('$REPO/app.json'))['kennung']
 trap 'adb logcat -d > "$B/protokoll.txt" || true' EXIT
 stirb() { echo "FEHLER: $1"; adb logcat -d -s Spiel Stand AndroidRuntime chromium | tail -60; exit 1; }
 adb root; adb wait-for-device; sleep 3
+# Hinweise des Emulators selbst würden das Spiel verdecken
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
 adb install -r "$APK"
 adb logcat -c
 
@@ -13,8 +15,8 @@ echo "== Handy"
 adb shell am start -W -n "$START"; sleep 12
 adb exec-out screencap -p > "$B/handy.png"
 adb shell pidof "$APP" || stirb "App läuft nicht"
-# Mit dem Controller anfangen: runter, A
-for _ in 1 2 3 4 5 6; do adb shell input gamepad keyevent KEYCODE_DPAD_DOWN; sleep 1; adb shell input gamepad keyevent KEYCODE_BUTTON_A; sleep 2; done
+# Mit dem Controller anfangen: Das erste A wählt "Spielen" aus, das zweite drückt es
+for _ in 1 2 3 4; do adb shell input gamepad keyevent KEYCODE_BUTTON_A; sleep 3; done
 adb exec-out screencap -p > "$B/handy-controller.png"
 adb shell ls "/data/data/$APP/files/stand" | tee /tmp/stand.txt
 grep -q kerbholz-run2 /tmp/stand.txt || stirb "Kein Spielstand auf dem Gerät"
