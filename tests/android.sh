@@ -3,6 +3,7 @@
 set -euo pipefail
 APK=$1; REPO=$(cd "$(dirname "$0")/.." && pwd); B=$REPO/test-bilder; mkdir -p "$B"
 APP=$(python3 -c "import json;print(json.load(open('$REPO/app.json'))['kennung'])"); START="$APP/huelle.Haupt"
+trap 'adb logcat -d > "$B/protokoll.txt" || true' EXIT
 stirb() { echo "FEHLER: $1"; adb logcat -d -s Spiel Stand AndroidRuntime chromium | tail -60; exit 1; }
 adb root; adb wait-for-device; sleep 3
 adb install -r "$APK"

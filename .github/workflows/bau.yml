@@ -66,17 +66,22 @@ jobs:
         with: { name: bilder, path: test-bilder }
 
   veroeffentlichen:
-    name: Testfassung zum Herunterladen
-    if: github.ref == 'refs/heads/main'
+    name: APK zum Herunterladen
+    # main: nur wenn alles geklappt hat, als "test". Pull Requests: immer als "vorschau", mit den Bildern aus dem Emulator zum Nachsehen.
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/main' && needs.spiel.result == 'success' && needs.apk.result == 'success') }}
     needs: [spiel, apk]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: apk }
+        with: { merge-multiple: true }
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          MARKE: ${{ github.event_name == 'pull_request' && 'vorschau' || 'test' }}
+          STAND: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          gh release delete test --yes --cleanup-tag || true
-          gh release create test spiel.apk --prerelease --target "$GITHUB_SHA" --title "Testfassung ${{ github.run_number }}" --notes "Auf dem Handy oder dem AYN Thor spiel.apk antippen und installieren."
+          ls -la
+          [ "$MARKE" = vorschau ] || rm -f ./*.png ./*.txt
+          gh release delete "$MARKE" --yes --cleanup-tag || true
+          gh release create "$MARKE" * --prerelease --target "$STAND" --title "Fassung ${{ github.run_number }} ($MARKE)" --notes "Auf dem Handy oder dem AYN Thor spiel.apk antippen und installieren."
