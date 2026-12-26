@@ -64,7 +64,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
 
   emulator:
-    name: Auf Android (${{ matrix.art }}, ${{ matrix.gpu }})
+    name: Auf Android (${{ matrix.art }})
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -73,7 +73,6 @@ jobs:
       fail-fast: false
       matrix:
         art: [handy, zwei]
-        gpu: [swiftshader_indirect, swangle_indirect, guest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -91,11 +90,12 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
+          # Grafik im Emulator selbst rechnen: mit swiftshader_indirect stürzt er bei zwei Bildschirmen oft ab
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash tests/android.sh spiel.apk ${{ matrix.art }}
       # Bilder und Protokoll zum Nachsehen neben die Vorschau legen
       - if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-        run: cd test-bilder && for f in *; do mv "$f" "${{ matrix.gpu }}-$f"; done; cd .. && bash werkzeug/bereitstellen.sh vorschau-bilder test-bilder/*
+        run: bash werkzeug/bereitstellen.sh vorschau-bilder test-bilder/*
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
 
   veroeffentlichen:
