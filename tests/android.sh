@@ -18,7 +18,7 @@ lebt() { adb shell pidof "$APP" > /dev/null || stirb "$1"; }
 for i in 1 2 3 4 5 6; do adb wait-for-device; adb root && break; [ "$i" != 6 ] || { echo "FEHLER: adb antwortet nicht"; exit 1; }; sleep 5; done
 sleep 3; adb wait-for-device
 # Hinweise des Emulators selbst würden das Spiel verdecken
-adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1; adb shell settings put global heads_up_notifications_enabled 0
 # Die Play-Dienste hängen sich im frisch gestarteten Emulator manchmal auf. Android beendet dann jede App mit, deren WebView
 # gerade die Schriften der Play-Dienste nutzt. Das Spiel braucht sie nicht, also bleiben sie hier aus.
 adb shell pm disable-user --user 0 com.google.android.gms
