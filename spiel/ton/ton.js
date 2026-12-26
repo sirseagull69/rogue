@@ -14,7 +14,7 @@ let ort = null;
 // ----- Dateien -----
 // name: [Dateien, Lautstärke]. Bei mehreren Dateien entscheidet der Zufall.
 const DATEI = {
-  'hk-ruck': [['hk-ruck'], 1.3], 'hk-knall': [['hk-knall'], 1.3], 'hk-schlag': [['hk-schlag'], 1.3], 'hk-legende': [['hk-legende'], 1.3], 'hk-spannung': [['hk-spannung'], 1.3], 'hk-selten': [['hk-selten'], 1.3], 'hk-frost': [['hk-frost'], 1.3], 'hk-eis': [['hk-eis'], 1.3], 'hk-klack': [['hk-klack', 'hk-klack2'], 1.3],
+  'fk-griff': [['fk-griff'], 1.1], 'fk-knall': [['fk-knall'], 1.1], 'fk-land': [['fk-land'], 1.1], 'fk-stapel': [['fk-stapel'], 1.1], 'fk-blatt': [['fk-blatt'], 1.1], 'fk-selten': [['fk-selten'], 1.1], 'fk-episch': [['fk-episch'], 1.1], 'fk-legende': [['fk-legende'], 1.1], 'fk-spannung': [['fk-spannung'], 1.1], 'fk-herz': [['fk-herz'], 1.1], 'fk-frost': [['fk-frost'], 1.1], 'fk-eis': [['fk-eis'], 1.1], 'fk-ruck': [['fk-ruck1', 'fk-ruck2', 'fk-ruck3'], 1.1], 'fk-schnipp': [['fk-schnipp1', 'fk-schnipp2', 'fk-schnipp3'], 1.1], 'fk-klatsch': [['fk-klatsch1', 'fk-klatsch2', 'fk-klatsch3'], 1.1],
   tap: [['tap'], .5], nein: [['nein'], .8], karte: [['karte1', 'karte2', 'karte3'], .55], tausch: [['tausch'], .7],
   umdrehen: [['umdrehen'], .6], reissen: [['reissen'], .7], beben: [['beben'], .5], kerbe: [['kerbe'], .45],
   hieb: [['hieb'], 1], bruch: [['bruch1', 'bruch2'], .8], tod: [['tod'], .9], block: [['block'], .7],
@@ -28,13 +28,20 @@ const DATEI = {
   'ruf-wurzel': [['ruf-wurzel'], .8], 'ruf-glocke': [['ruf-glocke'], .75], 'ruf-braut': [['ruf-braut'], .65],
   'ruf-meiler': [['ruf-meiler'], .85]};
 
-// Schleifenlänge der Musik in Sekunden. Die Datei läuft 0,4 s länger, damit der Sprung nie zu hören ist.
-const LAENGE = {titel: 65.45458, kraehe: 51.42856, wolf: 54.68356, scheuche: 43.63638, licht: 48.81354, kroete: 48.81354,
-  spinne: 56.84213, pest: 47.21312, hirsch: 41.14287, ritter: 40, ratten: 36.92308, keiler: 36.92308,
-  schlange: 42.98508, fledermaus: 53.33331, wurm: 49.65517, wurzel: 44.30771, glocke: 46.45162, braut: 45.71429,
-  meiler: 57.6, boss: 58.37929, boss2: 52.01004, haendler: 45.71429, rast: 55.38462, brunnen: 50.52633};
-// Zu jeder Kampfmusik m-<ort> gehört eine gleich lange Druck-Ebene d-<ort> mit Pauken, Blech und Geigen
-const OHNEDRUCK = ['titel', 'haendler', 'rast', 'brunnen'];
+// Jedes Musikstück besteht aus Abschnitten (ruhiger Anfang, Thema, Mittelteil, großes Orchester, Ausklang).
+// Die Datei hält sie hintereinander, jeder ist ein eigenes MP3 mit gleich vielen Bytes.
+// name: [Sekunden je Abschnitt, Abschnitte, Bytes je Abschnitt, Bytes der Druck-Ebene]
+const STUECKE = {
+  wolf: [18.22785, 8, 601344, 300672], titel: [16.36365, 9, 541440, 0], boss: [19.45977, 9, 640512, 320256],
+  haendler: [22.85715, 5, 749568, 0], boss2: [17.33669, 9, 572928, 286464], kraehe: [17.14285, 9, 566784, 283392],
+  scheuche: [21.81819, 7, 715776, 357888], licht: [24.40677, 7, 798720, 399360], kroete: [24.40677, 7, 798720, 399360],
+  spinne: [18.94738, 8, 624384, 312192], pest: [23.60656, 7, 773376, 386688], hirsch: [20.57144, 8, 675840, 337920],
+  ritter: [20.00000, 8, 658176, 329088], ratten: [18.46154, 8, 609024, 304512], keiler: [18.46154, 8, 609024, 304512],
+  schlange: [21.49254, 8, 705792, 352896], fledermaus: [17.77777, 9, 586752, 293376], wurm: [24.82758, 7, 812544, 406272],
+  wurzel: [22.15385, 7, 726528, 363264], glocke: [23.22581, 7, 761088, 380544], braut: [22.85715, 7, 749568, 374784],
+  meiler: [19.20000, 8, 632064, 316032], rast: [27.69231, 5, 903936, 0], brunnen: [25.26317, 5, 826368, 0],
+};
+// Zu jeder Kampfmusik m-<ort> gehört eine Druck-Ebene d-<ort>, einen Abschnitt lang, mit Pauken, Blech und Geigen
 const WETTERLAENGE = 13.2;
 
 // ort: [Musik, Wetter, Wetterlautstärke]
@@ -178,27 +185,31 @@ const RUF = {
   meiler: t => { noi(t, 340, .7, .9, .7, 'lowpass', 120, .08); osc(t, 68, 46, .4, .6, 'sawtooth', .06); for (let i = 0; i < 6; i++) noi(t + Math.random() * .7, 2600, 4, .35, .015); },
   boss: t => { osc(t, 74, 44, .55, .6, 'sawtooth', .06); noi(t, 260, 2, .9, .55, 'bandpass', 120, .06); trommel(t + .05, .7, 40); }};
 const TON = {
-  packklack: (t, x = 1, v = .6) => { datei('hk-klack', t, {tempo: x, v, streu: .04}) || holz(t, 420 * x, v * .6); },
-  packlanden: t => { datei('hk-schlag', t, {tempo: .85}) || holz(t, 300, .7); },
-  packschnitt: (t, x = 0) => { datei('hk-ruck', t, {tempo: .9 + x * .3, v: .6 + x * .35}) || holz(t, 380 + x * 160, .4); },
-  packstufe: (t, x) => TON.packklack(t + .03, .9 + x * .12, .3),
-  packknall: (t, x = 1) => { datei('hk-knall', t, {v: .35 + x * .65}) || TON.reissen(t); },
-  packstempel: (t, x = 1) => { datei('hk-schlag', t, {v: Math.min(1, x * .7)}) || holz(t, 300, .5 * x); },
-  packdreh: t => { TON.packklack(t, 1.35, .3); TON.packklack(t + .09, 1.5, .22); },
-  packkarte: t => TON.packklack(t, 1.1, .5),
-  packnote: (t, x = 0) => TON.packklack(t, 1 + Math.min(x, 6) * .09, .75),
-  packnimm: t => [1, 1.2, 1.45].forEach((f, i) => TON.packklack(t + i * .06, f, .55)),
-  packselten: t => { ducken(.4, 1); datei('hk-selten', t, {v: .85, streu: 0}) || TON.packnimm(t); },
-  packherz: (t, x = 0) => { ducken(.08, 1.3); TON.packklack(t, .72, .6 + x * .08); TON.packklack(t + .15, .66, .4 + x * .07); },
-  packspannung: t => { ducken(.15, 1.5); datei('hk-spannung', t, {v: .75, streu: 0}); },
-  packlegende: (t, x) => { ducken(.1, 2.6); datei('hk-legende', t, {streu: 0}) || TON.packnimm(t); if (x) datei('hk-schlag', t + .42, {v: .9, tempo: .8}); },
-  packfrost: t => { ducken(.08, 1.6); datei('hk-frost', t, {v: .85, streu: 0}) || holz(t, 330, .4); },
-  packeis: t => { datei('hk-eis', t, {v: .8, streu: 0}) || holz(t, 500, .5); },
-  packspaene: (t, x = 0) => TON.packklack(t, 1.2 + Math.min(x, 5) * .13, .32),
-  packkerbe: t => { datei('hk-ruck', t, {v: .55, tempo: 1.1}) || holz(t, 420, .3); },
-  packbruch: (t, x) => { datei('hk-knall', t, {v: x ? .85 : .6, tempo: x ? .9 : 1.12}) || holz(t, 340, .5); },
+  packklatsch: (t, x = 1, v = .6) => { datei('fk-klatsch', t, {tempo: x, v, streu: .04}) || holz(t, 420 * x, v * .6); },
+  packschnipp: (t, x = 1, v = .6) => { datei('fk-schnipp', t, {tempo: x, v, streu: .05}); },
+  packgriff: (t, x = 1) => { datei('fk-griff', t, {v: x, streu: .12}); },
+  packlanden: t => { datei('fk-land', t) || holz(t, 300, .7); },
+  packschnitt: (t, x = 0) => { datei('fk-ruck', t, {tempo: .9 + x * .22, v: .6 + x * .4, streu: .06}) || holz(t, 380 + x * 160, .4); },
+  packstufe: (t, x) => { datei('fk-selten', t + .02, {tempo: .7 + x * .11, v: .1 + x * .035, streu: 0}); },
+  packknall: (t, x = 1) => { datei('fk-knall', t, {v: .35 + x * .65}) || TON.reissen(t); },
+  packstapel: t => { datei('fk-stapel', t) || holz(t, 300, .5); },
+  packblatt: (t, x = 1) => { datei('fk-blatt', t, {v: .7, tempo: x}); },
+  packstempel: (t, x = 1) => TON.packklatsch(t, .85, Math.min(1, x * .75)),
+  packdreh: t => TON.packschnipp(t, 1, .7),
+  packkarte: t => TON.packschnipp(t, 1.1, .6),
+  packnote: (t, x = 0) => TON.packklatsch(t, 1 + Math.min(x, 6) * .05, .8),
+  packnimm: t => { TON.packschnipp(t, 1, .7); TON.packklatsch(t + .09, 1, .6); },
+  packselten: (t, x) => { ducken(.35, 1.1); datei(x ? 'fk-episch' : 'fk-selten', t, {v: x ? 1 : .85, streu: 0}) || TON.packnimm(t); },
+  packherz: (t, x = 0) => { ducken(.08, 1.3); datei('fk-herz', t, {v: .7 + x * .12, streu: 0}); datei('fk-herz', t + .15, {v: .45 + x * .1, tempo: .9, streu: 0}); },
+  packspannung: t => { ducken(.15, 1.5); datei('fk-spannung', t, {v: .8, streu: 0}); },
+  packlegende: (t, x) => { ducken(.1, 2.8); datei('fk-legende', t, {streu: 0, tempo: x ? .88 : 1}) || TON.packnimm(t); },
+  packfrost: t => { ducken(.08, 1.6); datei('fk-frost', t, {v: .85, streu: 0}) || holz(t, 330, .4); },
+  packeis: t => { datei('fk-eis', t, {v: 1, streu: 0}) || holz(t, 500, .5); },
+  packspaene: (t, x = 0) => TON.packschnipp(t, 1.15 + Math.min(x, 5) * .08, .35),
+  packkerbe: t => { datei('fk-ruck', t, {v: .6, tempo: .85}) || holz(t, 420, .3); },
+  packbruch: (t, x) => { datei('fk-knall', t, {v: x ? .85 : .6, tempo: x ? .9 : 1.12}) || holz(t, 340, .5); },
   packwusch: t => noi(t, 420, .6, .25, .2, 'lowpass', 900, .1),
-  packtipp: t => TON.packklack(t, 1.25, .28),
+  packtipp: (t, x = 1) => TON.packgriff(t, .5 * x),
   tap: (t, x = 1) => datei('tap', t, {tempo: .9 + x * .07, streu: 0}) || holz(t, 300 + x * 55, .32),
   nein: t => { datei('nein', t) || (holz(t, 130, .45), holz(t + .09, 112, .4)); },
   karte: t => { datei('karte', t, {streu: .1}) || (noi(t, 2600, .8, .4, .07, 'bandpass', 5200, .012), holz(t + .06, 170, .2)); },
@@ -255,18 +266,14 @@ function ducken(auf, dauer) {
   const g = musikBus.gain, t = ac.currentTime;
   g.cancelScheduledValues(t); g.setTargetAtTime(MUSIKPEGEL * auf, t, .03); g.setTargetAtTime(MUSIKPEGEL, t + dauer, .35);
 }
-// Die Kurbel der Drehorgel wird kurz langsamer. Beide Ebenen bekommen genau dieselbe Kurve und bleiben im Takt
+// Die Kurbel der Drehorgel wird kurz langsamer. Alle klingenden Teile bekommen genau dieselbe Kurve und bleiben im Takt
 function leiern(tief, dauer, traege = .05) {
-  const t = ac.currentTime;
-  for (const q of spur.musik?.quellen || []) {
-    const p = q.playbackRate;
-    p.cancelScheduledValues(t); p.setTargetAtTime(1 - tief, t, traege); p.setTargetAtTime(1, t + dauer, .11);
-  }
+  spur.musik?.leiern?.(tief, dauer, traege);
 }
 addEventListener('ortblitz', () => setTimeout(() => ton('donner'), 300 + Math.random() * 500));
 
 // ----- Musik und Wetter -----
-const spur = {musik: null, wetter: null}; // gerade klingend: {name, g, stopp}, bei Musik auch {quellen, druck}
+const spur = {musik: null, wetter: null}; // gerade klingend: {name, g, stopp}, bei Musik auch {leiern, druck}
 let druck = 0;
 function aus(art, dauer) {
   const s = spur[art]; spur[art] = null; if (!s) return;
@@ -281,43 +288,129 @@ async function wechsle(art, name, laut, dauer) {
   aus(art, dauer); if (!name) return;
   const g = ac.createGain(), neu = spur[art] = {name, g};
   g.gain.value = 0; g.connect(art == 'musik' ? musikBus : wetterBus);
-  const d = (art == 'musik' ? 'm-' : 'w-') + name;
-  const e = art == 'musik' && !OHNEDRUCK.includes(name) && 'd-' + name;
-  await Promise.all([lade(d), e && lade(e)]);
-  if (spur[art] != neu) return; // inzwischen woanders
+  if (art == 'musik') {
+    const da = await hole(name).teil(0).then(b => b && Promise.all([b, hole(name).druck()]));
+    if (!da) delete regal[name]; // beim nächsten Mal neu versuchen
+    if (spur.musik != neu) return; // inzwischen woanders
+    g.gain.setTargetAtTime(laut, ac.currentTime, dauer / 3);
+    if (da) spieleStueck(neu, name, ...da); else neu.stopp = gebaut(name, g);
+    return;
+  }
+  const d = 'w-' + name;
+  await lade(d);
+  if (spur[art] != neu) return;
   g.gain.setTargetAtTime(laut, ac.currentTime, dauer / 3);
   if (geladen[d]) {
-    const los = ac.currentTime + .03;
-    const schleife = (datei, ziel) => {
-      const s = ac.createBufferSource(); s.buffer = geladen[datei]; s.loop = true;
-      s.loopStart = .1; s.loopEnd = .1 + (art == 'musik' ? LAENGE[name] : WETTERLAENGE);
-      s.connect(ziel); s.start(los, .1); return s;
-    };
-    const quellen = [schleife(d, g)];
-    if (e && geladen[e]) {
-      neu.druck = ac.createGain(); neu.druck.gain.value = druck * .75; neu.druck.connect(g);
-      const q = schleife(e, neu.druck);
-      quellen.push(q);
-      // je länger der Kampf dauert, desto größer wird das Orchester
-      const zeit = ac.createGain(); zeit.gain.value = 0; q.connect(zeit); zeit.connect(g);
-      zeit.gain.setValueAtTime(0, los + 20); zeit.gain.linearRampToValueAtTime(.45, los + 90);
-    }
-    if (art == 'musik') neu.quellen = quellen;
-    neu.stopp = () => quellen.forEach(s => s.stop());
-  } else if (art == 'musik') neu.stopp = gebaut(name, g);
-  if (art == 'musik') raeumeAuf(name);
+    const s = ac.createBufferSource(); s.buffer = geladen[d]; s.loop = true;
+    s.loopStart = .1; s.loopEnd = .1 + WETTERLAENGE;
+    s.connect(g); s.start(ac.currentTime + .03, .1); neu.stopp = () => s.stop();
+  }
 }
-// Entpackte Musik braucht rund 30 MB je Ort: nur die letzten zwei behalten
-let zuletzt = [];
-function raeumeAuf(name) {
+
+// ----- Musik in Abschnitten -----
+const entpacke = b => new Promise((ja, nein) => ac.decodeAudioData(b, ja, nein));
+// Lädt eine Datei und gibt je Abschnitt ein Versprechen auf seine Bytes. Der erste ist da, bevor der Rest geladen ist
+function stroeme(datei, zahl, gross) {
+  const fertig = [], teile = Array.from({length: zahl}, (_, i) => new Promise(ja => fertig[i] = ja));
+  (async () => {
+    let puffer = new Uint8Array(zahl * gross + 65536), voll = 0, ab = -1, i = 0;
+    const dazu = stueck => {
+      if (voll + stueck.length > puffer.length) { const p = new Uint8Array(voll + stueck.length + 65536); p.set(puffer.subarray(0, voll)); puffer = p; }
+      puffer.set(stueck, voll); voll += stueck.length;
+      if (ab < 0 && voll >= 10) // Beschriftung am Dateianfang überspringen
+        ab = puffer[0] == 73 && puffer[1] == 68 && puffer[2] == 51 ? 10 + (puffer[6] << 21 | puffer[7] << 14 | puffer[8] << 7 | puffer[9]) : 0;
+      for (; ab >= 0 && i < zahl && voll >= ab + (i + 1) * gross; i++) fertig[i](puffer.slice(ab + i * gross, ab + (i + 1) * gross));
+      if (i == zahl) puffer = new Uint8Array(0), voll = 0;
+    };
+    try {
+      const r = await fetch(tonPfad + datei + '.mp3');
+      if (r.ok && r.body?.getReader) {
+        const leser = r.body.getReader();
+        for (let x; i < zahl && !(x = await leser.read()).done;) dazu(x.value);
+      } else if (r.ok) dazu(new Uint8Array(await r.arrayBuffer()));
+    } catch {}
+    for (; i < zahl; i++) fertig[i](null);
+  })();
+  return teile;
+}
+// Gepackte Musik der letzten zwei Orte bleibt im Speicher (je rund 5 MB), entpackt sind immer nur zwei Abschnitte
+const regal = {}; let zuletzt = [];
+function hole(name) {
   zuletzt = [name, ...zuletzt.filter(x => x != name)];
-  for (const x of zuletzt.splice(2)) for (const d of ['m-' + x, 'd-' + x]) { delete geladen[d]; delete laufend[d]; }
+  for (const x of zuletzt.splice(2)) delete regal[x];
+  return regal[name] ||= (() => {
+    const [, zahl, gross, druckGross] = STUECKE[name], teile = stroeme('m-' + name, zahl, gross);
+    const d = druckGross ? stroeme('d-' + name, 1, druckGross)[0] : null;
+    const auf = b => b ? entpacke(b.slice(0).buffer).catch(() => null) : null; // decodeAudioData leert seine Vorlage
+    return {teil: i => teile[i].then(auf), druck: () => Promise.resolve(d).then(auf)};
+  })();
+}
+function spieleStueck(neu, name, erster, druckTeil) {
+  const [lang, zahl] = STUECKE[name], los = ac.currentTime + .05, NAHT = .02;
+  const eng = ac.createGain(), zeit = ac.createGain();
+  eng.gain.value = druck * .75; eng.connect(neu.g); neu.druck = eng;
+  // je länger der Kampf dauert, desto größer wird das Orchester
+  zeit.gain.setValueAtTime(0, los); zeit.gain.setValueAtTime(0, los + 60); zeit.gain.linearRampToValueAtTime(.35, los + 150); zeit.connect(neu.g);
+
+  // Kurbel: Liste von Bögen {t, v, ziel, tau, weg}. weg = gespielte Sekunden bis t
+  let kurbel = [{t: los, v: 1, ziel: 1, tau: 1, weg: 0}];
+  const bei = t => { let k = kurbel[0]; for (const x of kurbel) if (x.t <= t) k = x; return k; };
+  const tempo = (t, k = bei(t)) => k.ziel + (k.v - k.ziel) * Math.exp(-(t - k.t) / k.tau);
+  const weg = (t, k = bei(t)) => k.weg + k.ziel * (t - k.t) + (k.v - k.ziel) * k.tau * (1 - Math.exp(-(t - k.t) / k.tau));
+  const wann = w => { let t = Math.max(los, ac.currentTime); for (let i = 0; i < 12; i++) t += (w - weg(t)) / tempo(t); return t; };
+
+  function starte(teil, t, sofort) {
+    const huelle = ac.createGain(), quellen = [], huellen = [huelle];
+    const eine = (buffer, h) => {
+      const s = ac.createBufferSource(), p = s.playbackRate, k = bei(t);
+      s.buffer = buffer; s.connect(h); quellen.push(s);
+      p.setValueAtTime(tempo(t), t); if (k.v != k.ziel) p.setTargetAtTime(k.ziel, t, k.tau);
+      for (const x of kurbel) if (x.t > t) p.setTargetAtTime(x.ziel, x.t, x.tau);
+      s.start(t, .1);
+    };
+    eine(teil, huelle); huelle.connect(neu.g);
+    if (druckTeil) { const h = ac.createGain(); huellen.push(h); h.connect(eng); h.connect(zeit); eine(druckTeil, h); }
+    if (!sofort) for (const h of huellen) { h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(1, t + NAHT); }
+    return {t, teil, quellen, huellen, weg() { quellen.forEach(s => { try { s.stop(); } catch {} }); huellen.forEach(h => h.disconnect()); }};
+  }
+  let nr = 0, jetzt = starte(erster, los, true), gleich = null, bereit = null;
+  const hol = () => { bereit = null; const n = nr + 1; hole(name).teil(n % zahl).then(b => { if (nr + 1 == n) bereit = b; }); };
+  // der Nächste setzt genau dort ein, wo der laufende Abschnitt zu Ende ist, 20 ms lang klingen beide
+  function plane() {
+    const t = wann((nr + 1) * lang);
+    gleich = starte(bereit || jetzt.teil, t); // lädt er noch, läuft der alte Abschnitt noch einmal
+    for (const h of jetzt.huellen) { h.gain.setValueAtTime(1, t); h.gain.linearRampToValueAtTime(0, t + NAHT); }
+  }
+  function verwirf() {
+    gleich.weg(); gleich = null;
+    for (const h of jetzt.huellen) { h.gain.cancelScheduledValues(0); h.gain.setValueAtTime(1, ac.currentTime); }
+  }
+  hol();
+  const uhr = setInterval(() => {
+    const t = ac.currentTime;
+    if (gleich && t > gleich.t + .1) { jetzt.weg(); jetzt = gleich; gleich = null; nr++; hol(); }
+    if (!gleich && (nr + 1) * lang - weg(t) < 2.5) plane();
+  }, 200);
+  neu.leiern = (tief, dauer, traege) => {
+    const t = ac.currentTime + .01;
+    if (t < los) return; // das Stück hat noch gar nicht angefangen
+    if (gleich && gleich.t > t + .05) verwirf();
+    kurbel = kurbel.filter(k => k.t <= t).slice(-1);
+    const zu = (t, ziel, tau) => { const k = {t, v: tempo(t), ziel, tau, weg: weg(t)}; kurbel.push(k); };
+    zu(t, 1 - tief, traege); zu(t + dauer, 1, .11);
+    for (const x of [jetzt, gleich]) for (const s of x?.quellen || []) {
+      const p = s.playbackRate;
+      p.cancelScheduledValues(t); for (const k of kurbel.slice(-2)) p.setTargetAtTime(k.ziel, k.t, k.tau);
+    }
+    if (!gleich && (nr + 1) * lang - weg(ac.currentTime) < 2.5) plane();
+  };
+  neu.stopp = () => { clearInterval(uhr); jetzt.weg(); gleich?.weg(); };
 }
 function spieleOrt() {
   if (!ac) return;
   const [m, w, laut = 1] = ORTE[ort] || [], dauer = ort == 'boss2' ? .7 : 1.6;
   wechsle('musik', m, 1, dauer); wechsle('wetter', w, laut, dauer);
-  if (ort == 'boss') { lade('m-boss2'); lade('d-boss2'); }
+  if (ort == 'boss') hole('boss2');
 }
 musik = function (key) {
   key = key || null;

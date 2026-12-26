@@ -7,25 +7,26 @@
 .pk-buehne{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center}.pk-buehne>*{grid-area:1/1}
 .pk-fuss{min-height:92px;padding:8px 14px 20px;display:flex;gap:14px;align-items:center;justify-content:center;width:100%}.pk-fuss button{min-height:56px;padding:8px 24px;font-size:20px}.pk-fuss p{margin:0;font-size:20px;font-weight:600;text-shadow:0 0 6px #0a0507,0 0 6px #0a0507}
 /* Pack */
-.pk-pack{position:relative;z-index:4;width:min(64vw,440px,48vh);aspect-ratio:120/170;padding:0;background:none!important;box-shadow:none!important;outline:0;border:0;border-radius:0;cursor:pointer;will-change:transform}.pk-pack:active{transform:none}.pk-hinter{z-index:2;pointer-events:none}
+.pk-pack{position:relative;z-index:4;width:min(74vw,510px,53vh);aspect-ratio:120/170;padding:0;background:none!important;box-shadow:none!important;outline:0;border:0;border-radius:0;cursor:pointer;will-change:transform}.pk-pack:active{transform:none}.pk-hinter{z-index:2;pointer-events:none}
 .pk-kipp{position:relative;display:block;width:100%;will-change:transform}.pk-vorn>.pk-kipp{position:absolute;inset:0}.pk-pack .pk-ganz,.pk-pack .pk-u,.pk-wegflug{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}.pk-wegflug{will-change:transform;z-index:5}
-.pk-u,.pk-zerr,.pk-vorn .pk-faecher{visibility:hidden}.reisst .pk-u,.reisst .pk-zerr,.reisst .pk-vorn .pk-faecher,.offen .pk-u{visibility:visible}.reisst .pk-ganz,.reisst .pk-glanz,.offen .pk-ganz,.offen .pk-glanz,.offen .pk-zerr{visibility:hidden!important}
+.pk-rein{position:absolute;inset:0;pointer-events:none}.pk-rein img{position:absolute;left:11%;width:78%;top:8%;border-radius:4px;box-shadow:0 0 0 1px #150c10}.pk-rein img:first-child{transform:translate(-3%,-1.2%) rotate(-2.4deg)}.pk-rein img:nth-child(2){transform:translate(3%,-.4%) rotate(2deg)}
+.pk-u,.pk-zerr,.pk-rein,.pk-vorn .pk-faecher{visibility:hidden}.reisst .pk-rein,.reisst .pk-u,.reisst .pk-zerr,.reisst .pk-vorn .pk-faecher,.offen .pk-u{visibility:visible}.reisst .pk-ganz,.reisst .pk-glanz,.offen .pk-ganz,.offen .pk-glanz,.offen .pk-zerr{visibility:hidden!important}
 /* Hinten das Licht, davor der Deckel als ein Stück, ganz vorn das Unterteil. Nirgends wird etwas abgeschnitten */
 .pk-zerr{position:absolute;inset:0;pointer-events:none}.pk-deckel{position:absolute;inset:0;width:100%;height:100%;max-width:none;will-change:transform}
-.pk-faecher{position:absolute;left:-28%;right:-28%;bottom:var(--fu);aspect-ratio:720/560;pointer-events:none;transform:scale(.4,.05);transform-origin:50% 91%;will-change:transform}.pk-faecher img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.pk-faecher img:first-child{opacity:1}
+.pk-faecher{position:absolute;left:-28%;right:-28%;bottom:var(--fu);aspect-ratio:900/700;pointer-events:none;transform:scale(.4,.05);transform-origin:50% 97%;will-change:transform}.pk-faecher img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.pk-faecher img:first-child{opacity:1}
 /* Die Überschrift steht vor dem Licht */
 .pk:not(.offen) .pk-kopf{z-index:5}
 .pk-stueck{position:absolute;left:-42px;top:-42px;width:84px;z-index:45;pointer-events:none;will-change:transform}
 .pk-glanz{position:absolute;left:0;top:0;width:16%;height:100%;overflow:hidden;pointer-events:none;transform-origin:0 0;transform:translateX(-160%) skewX(-14deg);animation:pk-gl 3.6s infinite linear;will-change:transform}.pk-glanz img{position:absolute;left:0;top:0;width:625%;height:100%;max-width:none;transform-origin:0 0;transform:skewX(14deg) translateX(25.6%);animation:pk-gli 3.6s infinite linear;will-change:transform}
 @keyframes pk-gl{0%,35%{transform:translateX(-160%) skewX(-14deg)}75%,100%{transform:translateX(840%) skewX(-14deg)}}@keyframes pk-gli{0%,35%{transform:skewX(14deg) translateX(25.6%)}75%,100%{transform:skewX(14deg) translateX(-134.4%)}}
 /* Fingerzeig: wo man reißt */
-.pk-vorn::after{content:"";position:absolute;z-index:4;left:4%;top:20%;width:15%;aspect-ratio:1;border-radius:50%;background:#f0e7d6;box-shadow:0 0 0 4px var(--k),0 0 0 7px #f0e7d688;opacity:0;pointer-events:none}.bereit:not(.reisst) .pk-vorn::after{animation:pk-zieh 2.6s .5s infinite}
+.pk-vorn::after{content:"";position:absolute;z-index:4;left:4%;top:11%;width:15%;aspect-ratio:1;border-radius:50%;background:#f0e7d6;box-shadow:0 0 0 4px var(--k),0 0 0 7px #f0e7d688;opacity:0;pointer-events:none}.bereit:not(.reisst) .pk-vorn::after{animation:pk-zieh 2.6s .5s infinite}
 @keyframes pk-zieh{0%,8%{transform:none;opacity:0}18%{transform:none;opacity:.95}46%{transform:translateX(510%);opacity:.95}56%,100%{transform:translateX(560%);opacity:0}}
 /* Licht */
 .pk-dunkel{position:absolute;inset:-60vh -60vw;background:#0b0507;opacity:0;pointer-events:none;z-index:0;will-change:opacity}
 .pk-licht,.pk-al{position:relative;width:0;height:0;z-index:0;pointer-events:none}.pk-licht{z-index:1;opacity:1;transition:opacity .5s}.pk-licht img,.pk-al img{position:absolute;max-width:none}
 .pk-schein{width:min(150vw,118vh);left:max(-75vw,-59vh);top:max(-75vw,-59vh);opacity:0;will-change:opacity,transform}
-.pk-dreh{position:absolute;width:0;height:0;animation:pk-dreh 46s infinite linear;will-change:transform}.pk-dreh.ru{animation-direction:reverse;animation-duration:70s}.pk-dreh img{width:max(100vw,100vh);left:calc(max(100vw,100vh)*-.5);top:calc(max(100vw,100vh)*-.5);opacity:0}.pk-al .pk-dreh img{width:max(170vw,170vh);left:calc(max(170vw,170vh)*-.5);top:calc(max(170vw,170vh)*-.5)}.an .pk-dreh img{opacity:.85}@keyframes pk-dreh{to{transform:rotate(1turn)}}
+.pk-dreh{position:absolute;width:0;height:0;animation:pk-dreh 46s infinite linear;will-change:transform}.pk-dreh.ru{animation-direction:reverse;animation-duration:70s}.pk-dreh img{width:134vmax;left:-67vmax;top:-67vmax;opacity:0}.pk-al .pk-dreh img{width:max(170vw,170vh);left:calc(max(170vw,170vh)*-.5);top:calc(max(170vw,170vh)*-.5)}.an .pk-dreh img{opacity:.85}@keyframes pk-dreh{to{transform:rotate(1turn)}}
 .pk-licht.ruhig{opacity:.42}.pk-licht.aus{opacity:.16}
 /* Stapel und große Karte */
 .pk-stapel{position:absolute!important;z-index:3;left:50%;top:var(--gy);width:var(--gw);height:calc(var(--gw)*1.4);margin:calc(var(--gw)*-.7) 0 0 calc(var(--gw)*-.5);--cw:var(--gw);opacity:.012;pointer-events:none;will-change:transform}.pk-stapel.da{opacity:1;pointer-events:auto}

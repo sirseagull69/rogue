@@ -137,10 +137,22 @@ body:has(#gross:not([hidden])) #app .card::after,body:has(#gross:not([hidden])) 
 .gk:not(.lock):has(>.card.st-7)::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--cw)*2.5);height:calc(var(--cw)*2.5);margin:calc(var(--cw)*-1.25);z-index:-1;pointer-events:none;background:url(bilder/kranz-mythisch.webp) center/100% 100%;opacity:.65;will-change:transform;animation:kranz 38s infinite linear}.gk:not(.lock):has(>.card.st-7.wach)::before{opacity:1;animation-duration:20s}
 .grid .card.st-7::after,.grid .card.st-7>q::after{animation:none!important;opacity:.6}.grid .card.st-7.wach::after,.grid .card.st-7.wach>q::after{opacity:1}
 @media(prefers-reduced-motion:reduce){.card.st-7>q::after{animation:none!important;opacity:1}}
-/* ===== Ab Legendär füllt das Bild die ganze Karte, die Schrift steht unten auf einem dunklen Verlauf ===== */
-.card.sp:is(.leg,.st-5,.st-6,.st-7) .wk{min-height:0;clip-path:none;padding:15% 6.5% 8.5%;background:linear-gradient(#0a050800,#0a0508d0 34%,#0a0508f2 62%,#0a0508);text-shadow:0 0 calc(var(--cw)*.02) #0a0508,0 calc(var(--cw)*.012) 0 #0a0508}
-.card.sp.leg .wk,.card.sp.leg .wk small{color:#fff6e0}.card.sp.leg .wk b{color:#ffce5c}
-.hand>div:not(:last-child) .card.sp:is(.leg,.st-5,.st-6,.st-7) .wk{padding-left:8%}
+/* ===== Ab Episch ist der Rahmen oben ins Bild gedruckt, die Figur bricht aus ihm aus. Darum liegt über dem Bild kaum Bewegung ===== */
+.card.sp:is(.leg,.st-5,.st-6,.st-7) .wk{min-height:18%;padding:2.2% 6.5% 5.6%}
+.card.sp:is(.leg,.st-5,.st-6,.st-7) .wk b{font-size:calc(var(--cw)*.235*var(--wz,1))}
+.card.sp:is(.leg,.st-5,.st-6,.st-7) .wk small{display:none}.gk .card.sp:is(.leg,.st-5,.st-6,.st-7) .wk small{display:block}
+.card.sp:is(.leg,.st-5,.st-6,.st-7)>.ecke:not(.u){transform:scale(.84);transform-origin:0 0}
+.card.sp.leg .wk{background:#150c10}.card.sp.leg .wk b{color:#ffc93c}
+.card.sp:is(.leg,.st-5,.st-6,.st-7)>q>i{display:none}.gk .card.sp:is(.st-5,.st-7)>q>i{display:block;opacity:.6}
+.card.sp:is(.st-3,.leg,.st-5,.st-6,.st-7):not(.back)::before{box-shadow:none}
+.card.sp.st-5 .wk b{font-size:calc(var(--cw)*.21*var(--wz,1))!important}.card.sp.st-5 .wk i{font-size:calc(var(--cw)*.13*var(--wz,1))}
 /* Die Bilder sind jetzt der Star: kein großes Funkeln mehr darüber, der Goldstaub genügt */
 .card.leg>q::after{display:none}
 .card.sp:is(.st-3,.leg,.st-6,.st-7)>q::before{opacity:.32}.gk .card.sp:is(.st-3,.leg,.st-6,.st-7)>q::before{opacity:.3}
+.card.sp:is(.leg,.st-6,.st-7) .wk b.lg{font-size:calc(var(--cw)*.2*var(--wz,1))}.card.sp.st-5 .wk b.lg{font-size:calc(var(--cw)*.18*var(--wz,1))!important}
+.gk .card.sp:is(.leg,.st-5,.st-6,.st-7) .wk{padding-bottom:8.5%}
+/* ===== Ebenen ab Episch: Das Bild sp-<id> zeigt nur die Figur. rahmen-<stufe>.webp hat drei Felder untereinander: Grund, Rahmen oben, Rahmen unten. leben.js legt die bewegte Fassung als .leb darüber ===== */
+.card.sp:is(.st-3,.leg,.st-5,.st-6,.st-7):not(.back){background-color:var(--k);background-repeat:no-repeat;background-size:100% 300%;background-position:0 50%,0 0;background-origin:padding-box}
+.card.sp.st-3:not(.back){background-image:url(bilder/rahmen-episch.webp),url(bilder/rahmen-episch.webp)}.card.sp.leg:not(.back){background-image:url(bilder/rahmen-gold.webp),url(bilder/rahmen-gold.webp)}.card.sp.st-5:not(.back){background-image:url(bilder/rahmen-vermacht.webp),url(bilder/rahmen-vermacht.webp)}.card.sp.st-6:not(.back){background-image:url(bilder/rahmen-geheim.webp),url(bilder/rahmen-geheim.webp)}.card.sp.st-7:not(.back){background-image:url(bilder/rahmen-mythisch.webp),url(bilder/rahmen-mythisch.webp)}
+.card.sp:is(.st-3,.leg,.st-5,.st-6,.st-7)>q{background-size:100% 300%;background-position:0 100%}
+.card>.leb{position:absolute;left:-12%;top:-8.5714%;width:124%;height:117.1429%;z-index:0;pointer-events:none}
