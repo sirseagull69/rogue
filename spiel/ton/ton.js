@@ -28,18 +28,18 @@ const DATEI = {
   'ruf-wurzel': [['ruf-wurzel'], .8], 'ruf-glocke': [['ruf-glocke'], .75], 'ruf-braut': [['ruf-braut'], .65],
   'ruf-meiler': [['ruf-meiler'], .85]};
 
-// Jedes Musikstück besteht aus Abschnitten (ruhiger Anfang, Thema, Mittelteil, großes Orchester, Ausklang).
+// Jedes Musikstück besteht aus Abschnitten (erst nur die Drehorgel, dann je Abschnitt ein neues Instrument, Mittelteil, großes Orchester, Ausklang).
 // Die Datei hält sie hintereinander, jeder ist ein eigenes MP3 mit gleich vielen Bytes.
 // name: [Sekunden je Abschnitt, Abschnitte, Bytes je Abschnitt, Bytes der Druck-Ebene]
 const STUECKE = {
-  wolf: [18.22785, 8, 601344, 300672], titel: [16.36365, 9, 541440, 0], boss: [19.45977, 9, 640512, 320256],
-  haendler: [22.85715, 5, 749568, 0], boss2: [17.33669, 9, 572928, 286464], kraehe: [17.14285, 9, 566784, 283392],
-  scheuche: [21.81819, 7, 715776, 357888], licht: [24.40677, 7, 798720, 399360], kroete: [24.40677, 7, 798720, 399360],
-  spinne: [18.94738, 8, 624384, 312192], pest: [23.60656, 7, 773376, 386688], hirsch: [20.57144, 8, 675840, 337920],
-  ritter: [20.00000, 8, 658176, 329088], ratten: [18.46154, 8, 609024, 304512], keiler: [18.46154, 8, 609024, 304512],
-  schlange: [21.49254, 8, 705792, 352896], fledermaus: [17.77777, 9, 586752, 293376], wurm: [24.82758, 7, 812544, 406272],
-  wurzel: [22.15385, 7, 726528, 363264], glocke: [23.22581, 7, 761088, 380544], braut: [22.85715, 7, 749568, 374784],
-  meiler: [19.20000, 8, 632064, 316032], rast: [27.69231, 5, 903936, 0], brunnen: [25.26317, 5, 826368, 0],
+  boss: [19.45977, 10, 640512, 320256], titel: [16.36365, 10, 541440, 0], wolf: [18.22785, 9, 601344, 300672],
+  keiler: [18.46154, 9, 609024, 304512], boss2: [17.33669, 9, 572928, 286464], rast: [27.69231, 5, 903936, 0],
+  brunnen: [25.26317, 5, 826368, 0], haendler: [22.85715, 5, 749568, 0], ritter: [20.00000, 8, 658176, 329088],
+  licht: [24.40677, 8, 798720, 399360], kraehe: [17.14285, 9, 566784, 283392], scheuche: [21.81819, 8, 715776, 357888],
+  kroete: [24.40677, 8, 798720, 399360], spinne: [18.94738, 9, 624384, 312192], pest: [23.60656, 8, 773376, 386688],
+  hirsch: [20.57144, 8, 675840, 337920], ratten: [18.46154, 9, 609024, 304512], schlange: [21.49254, 8, 705792, 352896],
+  fledermaus: [17.77777, 9, 586752, 293376], wurm: [24.82758, 8, 812544, 406272], wurzel: [22.15385, 8, 726528, 363264],
+  glocke: [23.22581, 8, 761088, 380544], braut: [22.85715, 8, 749568, 374784], meiler: [19.20000, 9, 632064, 316032],
 };
 // Zu jeder Kampfmusik m-<ort> gehört eine Druck-Ebene d-<ort>, einen Abschnitt lang, mit Pauken, Blech und Geigen
 const WETTERLAENGE = 13.2;
@@ -347,10 +347,8 @@ function hole(name) {
 }
 function spieleStueck(neu, name, erster, druckTeil) {
   const [lang, zahl] = STUECKE[name], los = ac.currentTime + .05, NAHT = .02;
-  const eng = ac.createGain(), zeit = ac.createGain();
+  const eng = ac.createGain();
   eng.gain.value = druck * .75; eng.connect(neu.g); neu.druck = eng;
-  // je länger der Kampf dauert, desto größer wird das Orchester
-  zeit.gain.setValueAtTime(0, los); zeit.gain.setValueAtTime(0, los + 60); zeit.gain.linearRampToValueAtTime(.35, los + 150); zeit.connect(neu.g);
 
   // Kurbel: Liste von Bögen {t, v, ziel, tau, weg}. weg = gespielte Sekunden bis t
   let kurbel = [{t: los, v: 1, ziel: 1, tau: 1, weg: 0}];
@@ -369,7 +367,7 @@ function spieleStueck(neu, name, erster, druckTeil) {
       s.start(t, .1);
     };
     eine(teil, huelle); huelle.connect(neu.g);
-    if (druckTeil) { const h = ac.createGain(); huellen.push(h); h.connect(eng); h.connect(zeit); eine(druckTeil, h); }
+    if (druckTeil) { const h = ac.createGain(); huellen.push(h); h.connect(eng); eine(druckTeil, h); }
     if (!sofort) for (const h of huellen) { h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(1, t + NAHT); }
     return {t, teil, quellen, huellen, weg() { quellen.forEach(s => { try { s.stop(); } catch {} }); huellen.forEach(h => h.disconnect()); }};
   }
