@@ -1,0 +1,29 @@
+/* Zwei Bildschirme, siehe zwei.js. Ohne die Klasse .zwei an html gilt hier nichts. */
+/* Oben: das Bild füllt alles, die Originale der Bedienteile liegen unter dem Rand */
+.zwei.oben body{overflow:clip}
+.zwei.oben #app{overflow:visible;position:fixed;inset:0}
+.zwei.oben #app>:not(.pk),.zwei.oben #modal,.zwei.oben #gross,.zwei.oben .pk-fuss{position:fixed!important;inset:auto;left:0;top:100vh;width:var(--uw);height:var(--uh)}
+.zwei.oben .pk-fuss{height:auto}
+.zwei.oben :is(.stage,.mn-oben,.mnt-bild,#app>*>.bg){position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-height:none;margin:0;border:0}
+.zwei.oben .mnt-bild{padding:12px 24px}
+#zwei-bild{position:fixed;inset:0;overflow:hidden;background:var(--ui)}
+#zwei-bild>img{position:absolute;left:50%;bottom:0;height:78%;transform:translateX(-50%)}
+#zwei-bild>h2{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:44px;white-space:nowrap;background:var(--k);color:var(--b);padding:4px 20px 10px;border-radius:3px}
+
+/* Unten: volle Fläche für die Bedienung */
+.zwei.unten #app>*{height:100%}
+.zwei.unten .fight{--cw:clamp(78px,19vw,150px);grid-template:auto auto minmax(0,auto) minmax(0,1fr)/minmax(0,1fr)!important}
+.zwei.unten .fight>*{grid-area:auto!important}
+.zwei.unten .fight .low{align-self:end;padding-top:64px}
+.zwei.unten .mn{display:flex;flex-direction:column}
+.zwei.unten .mn-unten{flex:1;max-height:none}
+.zwei.unten .mnt{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:14px 20px;--mb:min(100%,520px)}
+.zwei.unten .mnt::after{display:none}
+.zwei.unten :is(.mnt,.laden,.page,.pk){background:var(--ui)}
+.zwei.unten .pk{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);touch-action:none}
+.zwei.unten .pk::before{content:"Wisch oder tipp hier";place-self:center;font:900 34px/1.1 var(--got);color:var(--b);opacity:.55;text-align:center;border:3px dashed currentColor;border-radius:12px;padding:60px 70px 66px}
+.zwei.unten .pk.waehl::before{content:"Such dir oben eine Karte aus"}
+.zwei.unten .pk-welt{position:absolute!important;inset:auto 0 0!important;width:100%;height:auto;transform:none;padding-bottom:16px}
+.zwei.unten .pk:has([data-pk=weiter])::before{display:none}
+.zwei.unten .pk:has([data-pk=weiter]) .pk-welt{inset:0!important;display:grid;place-items:center}
+.zwei.unten .pk-fuss{width:100%}

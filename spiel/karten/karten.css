@@ -1,0 +1,86 @@
+/* ===== Karten ===== */
+.card{position:relative;display:block;width:var(--cw);aspect-ratio:5/7;min-height:0;padding:0;background:var(--b);color:var(--c);border-radius:calc(var(--cw)*.07);border:max(2px,calc(var(--cw)*.028)) solid var(--k);box-shadow:0 0 0 1px #00000060,0 5px 0 #0009;transition:transform .16s,filter .2s;flex:none;text-align:left;overflow:visible;font-family:var(--got);touch-action:manipulation}
+.card:active{transform:none}
+.card>img{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--cw)*.045);pointer-events:none;display:block}
+.ecke{position:absolute;left:0;top:0;width:28%;padding:3% 0 4%;display:grid;justify-items:center;gap:calc(var(--cw)*.02);z-index:4}
+.ecke b{font:900 calc(var(--cw)*.29)/.95 var(--got);letter-spacing:-.05em;color:var(--c)}
+.ecke em{width:calc(var(--cw)*.18);aspect-ratio:1;background:center/contain no-repeat}
+.ecke.u{left:auto;top:auto;right:0;bottom:0;transform:rotate(180deg)}
+/* Kerben: aus dem linken Rand geschnitzt */
+.kb{position:absolute;left:calc(var(--cw)*-.03);top:47%;bottom:4%;display:flex;flex-direction:column;gap:calc(var(--cw)*.05);z-index:5;pointer-events:none}
+.kb i{width:0;height:0;border:calc(var(--cw)*.055) solid transparent;border-left:calc(var(--cw)*.15) solid var(--k)}
+.riss{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.card.s1.blatt{background:#ecd9ae}.card.s2.blatt{background:#dfc190}
+.card.s3{border-color:var(--r);animation:puls 1s infinite alternate}
+@keyframes puls{to{box-shadow:0 0 0 3px var(--r),0 5px 0 #0009}}
+/* Spezialkarten: Farbe der Art, Wertfähnchen, großes Schild mit der Wirkung */
+.a-p{--f1:#1f8a78;--f2:#7fe0cb}.a-m{--f1:#c1222f;--f2:#ff8f7d}.a-s{--f1:#2c62a8;--f2:#8fc0ff}.a-t{--f1:#d4951f;--f2:#ffce5c}
+.card.sp{background:var(--f1)}
+.sp .ecke{background:var(--b);width:29%;border-radius:calc(var(--cw)*.04) 0 calc(var(--cw)*.08) 0;box-shadow:0 0 0 max(1.5px,calc(var(--cw)*.02)) var(--k)}
+.sp .kb{top:43%;gap:0}.sp .kb i{border-left-color:var(--k);filter:drop-shadow(1px 0 0 var(--b))}
+.wk{z-index:4;position:absolute;left:0;right:0;bottom:0;min-height:33%;padding:2% 3% 4%;background:var(--k);color:var(--b);border-radius:0 0 calc(var(--cw)*.04) calc(var(--cw)*.04);text-align:center;display:block;clip-path:polygon(0 9%,12% 0,30% 7%,52% 1%,71% 8%,88% 0,100% 7%,100% 100%,0 100%);font:700 calc(var(--cw)*.15)/1 var(--got);white-space:nowrap}
+.wk b{font:900 calc(var(--cw)*.27)/1.12 var(--got);color:var(--f2)}.wk b.lg{font-size:calc(var(--cw)*.23)}.wk b.xl{font-size:calc(var(--cw)*.21)}
+.wk i{font-style:normal}
+.wk small{display:block;font:600 max(9.5px,calc(var(--cw)*.108))/1.05 "Grenze",serif;letter-spacing:-.01em;color:var(--b)}
+.card.leg{border-color:var(--b);background:var(--k);box-shadow:0 0 0 2px var(--k),0 5px 0 2px #0009}
+.card.leg.s3{border-color:var(--r)}
+.leg .wk{border-top:0;background:var(--f1);color:#fff}.leg .wk b,.leg .wk small{color:#fff}.leg.a-t .wk,.leg.a-t .wk b,.leg.a-t .wk small{color:var(--k)}
+.leg .kb i{border-left-color:var(--b);filter:none}
+/* Folien */
+.card>q{position:absolute;inset:0;overflow:hidden;border-radius:3px;quotes:none;pointer-events:none;opacity:.55;z-index:2}.card>q::after{content:none}
+.card>q::before{content:"";position:absolute;inset:-30% -160%;background:linear-gradient(112deg,transparent 42%,var(--f) 46%,#fff 50%,var(--f) 54%,transparent 58%);animation:folie 2.8s infinite linear}
+@keyframes folie{from{transform:translateX(-38%)}60%,to{transform:translateX(38%)}}
+.card.ed{outline:3px solid var(--f);outline-offset:-6px}.ed-g{--f:#4fd6b8}.ed-b{--f:#ff4d5c}.ed-s{--f:#aab4c8}.leg:not(.ed){--f:#ffffff99}
+.netz .card::after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 8deg,#f0e7d6 0 2deg,transparent 2deg 30deg),repeating-radial-gradient(circle,transparent 0 9px,#f0e7d6 9px 10.5px),#150c1099;border-radius:4px;z-index:4}
+/* Rückseite: g1 zuckt ab und zu, g2 drängelt, g3 will raus */
+.card.back{background:var(--k) center/cover;border-color:var(--b)}
+.fan .back{animation:w1 3.4s infinite}.fan>div:nth-child(2n) .back{animation-delay:-1.3s}.fan>div:nth-child(3n) .back{animation-delay:-2.2s}
+.fan .back.g2{animation:w2 1.9s infinite;box-shadow:0 0 0 3px #5fcfb8,0 0 18px 2px #5fcfb8aa}
+.fan .back.g3{animation:w3 .62s infinite;box-shadow:0 0 0 4px var(--r),0 0 34px 10px var(--r)}
+@keyframes w1{0%,78%,100%{transform:none}82%{transform:rotate(-2.4deg)}86%{transform:rotate(2.2deg)}90%{transform:rotate(-1.4deg)}94%{transform:rotate(.8deg)}}
+@keyframes w2{0%,40%,100%{transform:none}48%{transform:rotate(-5deg) translateY(-3px)}56%{transform:rotate(5deg)}64%{transform:rotate(-4deg) translateY(-4px)}72%{transform:rotate(3.5deg)}82%{transform:rotate(-1.5deg)}}
+@keyframes w3{0%{transform:rotate(-6deg) translate(-3px,1px)}16%{transform:rotate(7deg) translate(4px,-7px) scale(1.05)}33%{transform:rotate(-8deg) translate(-5px,-3px)}50%{transform:rotate(6deg) translate(4px,3px) scale(1.03)}66%{transform:rotate(-7deg) translate(-2px,-9px) scale(1.07)}83%{transform:rotate(8deg) translate(5px,0)}100%{transform:rotate(-6deg) translate(-3px,1px)}}
+/* ===== Wirkungsmarken ===== */
+.mk{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:1px 6px 3px;border-radius:3px;font:900 17px/1.1 var(--got);white-space:nowrap;color:#fff;background:var(--k);box-shadow:0 0 0 1.5px var(--k)}
+.mk svg{width:.72em;height:.72em;flex:none;margin-top:.1em}
+.mk-p{background:#5fcfb8;color:var(--k)}.mk-m{background:#c1222f}.mk-s,.mk-b{background:#2c62a8}.mk-h{background:var(--b);color:#b81f2c}.mk-l{background:var(--k);color:#ff6b6b}.mk-c,.mk-t,.mk-w{background:#e9ad3a;color:var(--k)}.mk-z{background:var(--k);color:var(--b);box-shadow:0 0 0 1.5px var(--r)}
+/* Beitrag über jeder gewählten Karte */
+.bei{position:absolute;left:0;bottom:calc(100% + 25px);display:none;flex-direction:column;align-items:flex-start;gap:3px;z-index:6;pointer-events:none}
+.bei>div{display:flex;gap:3px}.bei .mk{font-size:16px;padding:1px 5px 3px}.sch{position:absolute;left:3px;top:calc(var(--cw)*.8 - 28px);z-index:7;pointer-events:none}.sch .mk{font-size:15px;transform:rotate(-7deg)}
+.hand>div{position:relative}.hand .on{z-index:2}.hand .on .bei{display:flex;animation:beih .2s cubic-bezier(.2,1.6,.4,1)}@keyframes beih{from{transform:translateY(14px) scale(.7);opacity:0}}
+.rel button .mk{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);pointer-events:none}
+.rel button{position:relative}
+/* ===== Großansicht ===== */
+#gross{position:fixed;inset:0;z-index:30;background:#150c10f5;overflow:auto;display:grid;padding:18px 16px;animation:auf2 .16s}#gross[hidden]{display:none}@keyframes auf2{from{opacity:0}}
+.gin{margin:auto;display:grid;gap:18px;justify-items:center;width:min(780px,100%);--cw:min(58vw,250px,30vh)}
+.gk{animation:gk .3s cubic-bezier(.2,1.4,.4,1)}@keyframes gk{from{transform:scale(.6) rotate(-6deg)}}.gk .card{animation:none}.gk.lock{filter:brightness(.16)}
+.gk .tal{width:min(40vw,170px);height:min(40vw,170px);padding:22px}
+.gt{width:100%;max-width:400px;text-align:center}.gt h2{font-size:38px}.gu{margin:4px 0 0;opacity:.8;font-size:16px}
+.gt ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.gt li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;font-size:17px;line-height:1.22}
+.gt li .mk{font-size:20px;padding:4px 6px 6px}
+.gt li.haupt{display:block;background:var(--ui2,#2a161c);padding:12px 14px;border-radius:4px;font-size:20px;font-weight:600;text-align:center}.gt li.haupt .mk{display:none}
+.kl{display:flex;align-items:center;gap:6px;margin:14px 0 0;font-size:16px;justify-content:center}.kl i{width:20px;height:16px;background:#4a343a;clip-path:polygon(0 0,100% 0,50% 100%)}.kl i.v{background:var(--b)}.kl i.e{background:#6d1019}.kl i.e.v{background:var(--r)}.kl span{margin-left:6px}
+.gb{display:flex;gap:10px;justify-content:center;margin-top:20px}.gb button{min-height:52px}.gb .pf{font-size:28px;padding:0 0 4px;width:52px}
+@media(min-width:760px),(max-height:560px){.gin{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:36px;--cw:min(34vw,300px,58vh)}.gt{text-align:left}.gt li.haupt{text-align:left}.kl,.gb{justify-content:flex-start}}
+/* In der Hand liegen die Karten übereinander: Wirkung links ausrichten, damit die Zahl sichtbar bleibt */
+.hand>div:not(:last-child) .wk{text-align:left;padding-left:7%}
+@media(max-height:560px){#gross{padding:10px 16px}.gin{--cw:min(30vw,46vh)}.gt h2{font-size:30px}.gt ul{margin-top:8px;gap:5px}.gt li{font-size:16px;line-height:1.1}.gt li.haupt{padding:8px 12px;font-size:17px}.gt li .mk{font-size:17px;padding:2px 5px 4px}.kl{margin-top:8px}.gb{margin-top:10px}.gb button{min-height:44px}}
+
+/* ===== Karte zerbricht beim Ausspielen ===== */
+.bruchlinie{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:hidden}
+.bruchlinie path{fill:none;stroke:#ff8a5c;stroke-width:2;paint-order:stroke;stroke-linejoin:miter;filter:drop-shadow(0 0 .6px #150c10) drop-shadow(0 0 .6px #150c10) drop-shadow(0 0 2px #c1222f);stroke-dasharray:1;animation:reisst .32s ease-out both}
+.bruchlinie path+path{stroke-width:1.2;animation-delay:.16s}
+@keyframes reisst{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* ===== Doppelte Karte im Pack wird zu Spänen ===== */
+.fan>div{position:relative}
+.dopp{color:var(--k);background:#ff8a5c;padding:0 7px 2px;border-radius:3px;display:inline-block;margin-top:3px}
+.plus-sp{position:absolute;left:0;right:0;top:calc(var(--cw)*.36);text-align:center;font:900 calc(var(--cw)*.4)/.9 var(--got);color:#ffce5c;-webkit-text-stroke:5px var(--k);paint-order:stroke fill;animation:plussp .4s cubic-bezier(.2,1.6,.4,1) both}
+.plus-sp em{display:block;font:700 calc(var(--cw)*.17)/1.2 Grenze,serif;color:var(--b)}
+.plus-sp.viel{font-size:calc(var(--cw)*.54);color:#ff8a5c}
+@keyframes plussp{from{transform:scale(0) rotate(-12deg)}to{transform:none}}
+.fan>div.weg>.card{pointer-events:none}
+.spz{font-size:22px;background:var(--k);padding:4px 14px 6px;z-index:2}
+.span-flug{position:fixed;left:-8px;top:-3px;width:17px;height:6px;background:#e9c58e;clip-path:polygon(0 60%,30% 0,62% 25%,100% 40%,66% 100%,24% 90%);z-index:60;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.bruchlinie path,.plus-sp{animation:none}}

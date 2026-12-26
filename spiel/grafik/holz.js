@@ -1,0 +1,25 @@
+// ===== Zeichenhelfer: schwarze Form, links oben Licht als Kerbschnitt =====
+const K='#150c10',B='#f0e7d6',R='#c1222f';let mid=0;
+const cut=(d,c=K,w=9)=>{const i='m'+mid++;return`<mask id="${i}"><rect x="-50" y="-50" width="900" height="900" fill="#fff"/><path d="${d}" transform="translate(${w} ${w*.6})" fill="#000"/></mask><path d="${d}" fill="${c}"/><path d="${d}" fill="url(#h)" mask="url(#${i})"/>`};
+const p=(d,c=K)=>`<path d="${d}" fill="${c}"/>`,ln=(d,c=B,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,ci=(x,y,r,c=B)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const g=(t,s)=>`<g transform="${t}">${s}</g>`;
+const svg=(w,h,s,hc=B,sc=2.2,par='xMidYMid meet')=>`url("${uri(w,h,s,hc,sc,par)}")`;
+const uri=(w,h,s,hc=B,sc=2.2,par='xMidYMid meet')=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w*3}" height="${h*3}" preserveAspectRatio="${par}"><defs><pattern id="h" width="17" height="4.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><path d="M0 1L15 2.1L0 3.3Z" fill="${hc}"/></pattern><filter id="f" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="${sc}"/></filter></defs><g filter="url(#f)">${s}</g></svg>`).replace(/'/g,'%27');
+const rays=(x,y,a,b,n,c,w=.5)=>{let d='';for(let i=0;i<n;i++){const t=i/n*6.283,q=w*3.14/n,l=b*(i%2?1:.82);d+=`M${(x+a*Math.cos(t-q)).toFixed(1)} ${(y+a*Math.sin(t-q)).toFixed(1)}L${(x+l*Math.cos(t)).toFixed(1)} ${(y+l*Math.sin(t)).toFixed(1)}L${(x+a*Math.cos(t+q)).toFixed(1)} ${(y+a*Math.sin(t+q)).toFixed(1)}Z`}return p(d,c)};
+const flame='M50 6C56 26 82 38 80 66C79 84 66 94 50 94C32 94 20 82 21 64C22 50 32 46 33 30C42 36 44 44 43 52C52 42 53 24 50 6Z',
+ moon='M62 8C34 10 16 30 17 54C18 78 38 94 64 91C48 82 40 68 41 50C42 30 50 17 62 8Z',
+ skull='M50 10C24 10 13 28 15 48C16 58 22 62 26 66L28 84L38 82L41 90L50 86L59 90L62 82L72 84L74 66C78 62 84 58 85 48C87 28 76 10 50 10Z',
+ blade='M50 2L60 16L58 64L74 66L74 74L56 74L56 90L62 96L50 99L38 96L44 90L44 74L26 74L26 66L42 64L40 16Z',
+ bone='M20 12C28 6 36 14 34 22L68 62C76 58 88 64 84 74C92 80 84 92 76 87C70 94 58 88 61 78L27 38C18 42 8 34 13 26C7 20 12 12 20 12Z',
+ eyes=ci(36,46,9)+ci(64,46,9)+p('M50 56L45 67L55 67Z',B)+ln('M38 74L38 81M46 75L46 84M54 75L54 84M62 74L62 81');
+const SA=[c=>cut(blade,c,5)+ln('M50 16L50 60',B,2.5),c=>cut(bone,c,6)+g('translate(100 0) scale(-1 1)',cut(bone,c,6)),c=>cut(flame,c,9)+p('M50 50C56 62 66 66 63 78C60 88 40 90 38 77C37 68 47 64 50 50Z',B),c=>cut(moon,c,9)+p('M76 22L79 31L88 34L79 37L76 46L73 37L64 34L73 31Z',c)];
+const crow=(e=B)=>cut('M150 58C132 34 100 40 90 68C68 84 40 122 22 182L60 164L66 194L88 168C124 166 144 140 146 104C152 98 156 92 157 84L196 88C188 72 172 62 150 58Z',K,20)+ci(136,68,7,e)+ci(137,68,3,K)+ln('M157 84L180 84',B,2)+ln('M96 168L94 204M116 164L118 204M84 206L104 204M108 206L128 204',K,6)+ln('M58 146C80 140 100 124 112 104M70 156C92 150 110 136 122 116',B,3);
+const wolf=(e=R)=>cut('M100 208L66 180L36 176L46 138L22 108L42 90L34 14L76 54L100 46L124 54L166 14L158 90L178 108L154 138L164 176L134 180Z',K,20)+p('M54 90L90 104L78 112L60 106Z',e)+p('M146 90L110 104L122 112L140 106Z',e)+p('M84 138L100 132L116 138L100 150Z',B)+p('M66 158L134 158L126 184L100 194L74 184Z',R)+p('M66 156L74 174L82 158L90 172L98 158L108 172L117 158L126 174L134 156Z',B)+p('M80 187L86 174L93 191ZM107 191L114 174L120 187Z',B)+ln('M100 58L100 120M88 66L92 100M112 66L108 100',B,2.5);
+// Fertig gedruckte Bilder (druck/*.webp, Liste in druck/liste.js) gehen vor: Safari rechnet SVG mit rauen Kanten sonst bei jedem Bild neu
+const DRUCK=new Set(window.KB_DRUCK||[]),cache={},ca=(k,f)=>cache[k]||(cache[k]=DRUCK.has(k)?`druck/${k}.webp`:f());
+addEventListener('load',()=>{const l=[...DRUCK],los=()=>{const k=l.shift();if(k)fetch(`druck/${k}.webp`).then(r=>r.blob()).catch(()=>0).then(los)};setTimeout(()=>{los();los()},1500)});
+const pine=(x,y,h,c)=>{let d='';for(let i=0;i<5;i++){const w=h*(.07+i*.055),t=y-h+h*i*.17;d+=`M${x} ${t}L${x+w} ${t+h*.27}L${x+w*.3} ${t+h*.24}L${x} ${t+h*.29}L${x-w*.35} ${t+h*.24}L${x-w} ${t+h*.27}Z`}return cut(d+`M${x-h*.025} ${y-h*.2}L${x+h*.025} ${y-h*.2}L${x+h*.03} ${y}L${x-h*.03} ${y}Z`,c,h*.035)};
+// Farbzeichen: Pik, Kreuz, Karo, Herz
+const SH=['M50 6C58 26 92 42 92 64C92 84 66 88 56 72C56 84 60 92 66 96L34 96C40 92 44 84 44 72C34 88 8 84 8 64C8 42 42 26 50 6Z','M50 6C64 6 74 17 73 30C72 37 69 42 65 45C78 39 93 48 93 63C93 77 79 86 67 82C61 80 57 76 55 70C55 84 60 92 66 96L34 96C40 92 45 84 45 70C43 76 39 80 33 82C21 86 7 77 7 63C7 48 22 39 35 45C31 42 28 37 27 30C26 17 36 6 50 6Z','M50 4C58 22 70 36 86 50C70 64 58 78 50 96C42 78 30 64 14 50C30 36 42 22 50 4Z','M50 93C24 68 7 50 7 30C7 8 38 4 50 28C62 4 93 8 93 30C93 50 76 68 50 93Z'];
+const sym=(s,x,y,z,o=0)=>g(`translate(${x} ${y}) ${o?'rotate(180)':''} scale(${z/100}) translate(-50 -50)`,p(SH[s],SUIT[s].c));
+const suitUri=s=>ca('s'+s,()=>uri(100,100,p(SH[s],SUIT[s].c),B,1.2));

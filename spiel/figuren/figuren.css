@@ -1,0 +1,5 @@
+/* Skatkarten: Bube bis Ass zeigen ihr Bild ganz, darum kein zweiter Wert unten rechts */
+.card.blatt>img:is([src$="11.webp"],[src$="12.webp"],[src$="13.webp"],[src$="14.webp"])~.ecke.u{display:none}
+/* Kerben bekommen einen hellen Rand, damit sie auch auf dunklen Bildern zu sehen sind */
+.card.blatt:not(.fest) .kb i{position:relative}
+.card.blatt:not(.fest) .kb i::before{content:"";position:absolute;z-index:-1;left:calc(var(--cw)*-.115);top:calc(var(--cw)*-.085);border:calc(var(--cw)*.085) solid transparent;border-left:calc(var(--cw)*.175) solid var(--b)}

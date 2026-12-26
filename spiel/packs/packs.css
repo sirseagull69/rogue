@@ -1,0 +1,79 @@
+/* ===== Packs. Lädt nach schluss.css. Bewegt wird nur transform und opacity ===== */
+.pk{position:relative;overflow:hidden;gap:0;padding:0;background:#160c0d;display:block;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pk-welt{position:absolute!important;inset:0;display:flex;flex-direction:column;will-change:transform}.pk-welt>*{position:relative;z-index:1}.pk-welt>.pk-tisch{position:absolute;z-index:0;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);max-width:none;object-fit:cover}
+.pk-kopf,.pk-fuss{transition:opacity .25s}.finster .pk-kopf,.finster .pk-fuss,.finster .pk-ablage,.finster .pk-licht{opacity:0!important}.pk>.pk-blitz{position:absolute;inset:0;z-index:50;background:#fff3d6;opacity:0;pointer-events:none;will-change:opacity}
+.pk-kopf{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 14px 0;min-height:74px}.pk-kopf h2{grid-column:2;font-size:clamp(32px,7.4vw,52px)!important;line-height:1;background:none!important;padding:0 8px!important;margin:0!important;color:#fff;-webkit-text-stroke:8px var(--k);paint-order:stroke fill}
+.pk-spaene{grid-column:3;justify-self:end;display:flex;align-items:center;gap:7px;padding:5px 13px 7px 9px;background:#0a0507;border-radius:4px;box-shadow:0 0 0 2px #e9c58e55;font:900 24px/1 var(--got);color:#ffdf9a}.pk-spaene[hidden]{display:none}.pk-spaene img{width:34px}
+.pk-buehne{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center}.pk-buehne>*{grid-area:1/1}
+.pk-fuss{min-height:92px;padding:8px 14px 20px;display:flex;gap:14px;align-items:center;justify-content:center;width:100%}.pk-fuss button{min-height:56px;padding:8px 24px;font-size:20px}.pk-fuss p{margin:0;font-size:20px;font-weight:600;text-shadow:0 0 6px #0a0507,0 0 6px #0a0507}
+/* Pack */
+.pk-pack{position:relative;z-index:4;width:min(64vw,440px,48vh);aspect-ratio:120/170;padding:0;background:none!important;box-shadow:none!important;outline:0;border:0;border-radius:0;cursor:pointer;will-change:transform}.pk-pack:active{transform:none}.pk-hinter{z-index:2;pointer-events:none}
+.pk-kipp{position:relative;display:block;width:100%;will-change:transform}.pk-vorn>.pk-kipp{position:absolute;inset:0}.pk-pack .pk-ganz,.pk-pack .pk-u,.pk-wegflug{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}.pk-wegflug{will-change:transform;z-index:5}
+.pk-u,.pk-zerr,.pk-vorn .pk-faecher{visibility:hidden}.reisst .pk-u,.reisst .pk-zerr,.reisst .pk-vorn .pk-faecher,.offen .pk-u{visibility:visible}.reisst .pk-ganz,.reisst .pk-glanz,.offen .pk-ganz,.offen .pk-glanz,.offen .pk-zerr{visibility:hidden!important}
+/* Hinten das Licht, davor der Deckel als ein Stück, ganz vorn das Unterteil. Nirgends wird etwas abgeschnitten */
+.pk-zerr{position:absolute;inset:0;pointer-events:none}.pk-deckel{position:absolute;inset:0;width:100%;height:100%;max-width:none;will-change:transform}
+.pk-faecher{position:absolute;left:-28%;right:-28%;bottom:var(--fu);aspect-ratio:720/560;pointer-events:none;transform:scale(.4,.05);transform-origin:50% 91%;will-change:transform}.pk-faecher img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.pk-faecher img:first-child{opacity:1}
+/* Die Überschrift steht vor dem Licht */
+.pk:not(.offen) .pk-kopf{z-index:5}
+.pk-stueck{position:absolute;left:-42px;top:-42px;width:84px;z-index:45;pointer-events:none;will-change:transform}
+.pk-glanz{position:absolute;left:0;top:0;width:16%;height:100%;overflow:hidden;pointer-events:none;transform-origin:0 0;transform:translateX(-160%) skewX(-14deg);animation:pk-gl 3.6s infinite linear;will-change:transform}.pk-glanz img{position:absolute;left:0;top:0;width:625%;height:100%;max-width:none;transform-origin:0 0;transform:skewX(14deg) translateX(25.6%);animation:pk-gli 3.6s infinite linear;will-change:transform}
+@keyframes pk-gl{0%,35%{transform:translateX(-160%) skewX(-14deg)}75%,100%{transform:translateX(840%) skewX(-14deg)}}@keyframes pk-gli{0%,35%{transform:skewX(14deg) translateX(25.6%)}75%,100%{transform:skewX(14deg) translateX(-134.4%)}}
+/* Fingerzeig: wo man reißt */
+.pk-vorn::after{content:"";position:absolute;z-index:4;left:4%;top:20%;width:15%;aspect-ratio:1;border-radius:50%;background:#f0e7d6;box-shadow:0 0 0 4px var(--k),0 0 0 7px #f0e7d688;opacity:0;pointer-events:none}.bereit:not(.reisst) .pk-vorn::after{animation:pk-zieh 2.6s .5s infinite}
+@keyframes pk-zieh{0%,8%{transform:none;opacity:0}18%{transform:none;opacity:.95}46%{transform:translateX(510%);opacity:.95}56%,100%{transform:translateX(560%);opacity:0}}
+/* Licht */
+.pk-dunkel{position:absolute;inset:-60vh -60vw;background:#0b0507;opacity:0;pointer-events:none;z-index:0;will-change:opacity}
+.pk-licht,.pk-al{position:relative;width:0;height:0;z-index:0;pointer-events:none}.pk-licht{z-index:1;opacity:1;transition:opacity .5s}.pk-licht img,.pk-al img{position:absolute;max-width:none}
+.pk-schein{width:min(150vw,118vh);left:max(-75vw,-59vh);top:max(-75vw,-59vh);opacity:0;will-change:opacity,transform}
+.pk-dreh{position:absolute;width:0;height:0;animation:pk-dreh 46s infinite linear;will-change:transform}.pk-dreh.ru{animation-direction:reverse;animation-duration:70s}.pk-dreh img{width:max(100vw,100vh);left:calc(max(100vw,100vh)*-.5);top:calc(max(100vw,100vh)*-.5);opacity:0}.pk-al .pk-dreh img{width:max(170vw,170vh);left:calc(max(170vw,170vh)*-.5);top:calc(max(170vw,170vh)*-.5)}.an .pk-dreh img{opacity:.85}@keyframes pk-dreh{to{transform:rotate(1turn)}}
+.pk-licht.ruhig{opacity:.42}.pk-licht.aus{opacity:.16}
+/* Stapel und große Karte */
+.pk-stapel{position:absolute!important;z-index:3;left:50%;top:var(--gy);width:var(--gw);height:calc(var(--gw)*1.4);margin:calc(var(--gw)*-.7) 0 0 calc(var(--gw)*-.5);--cw:var(--gw);opacity:.012;pointer-events:none;will-change:transform}.pk-stapel.da{opacity:1;pointer-events:auto}
+.pk-k{position:absolute;inset:0}.pk-k:last-child{will-change:transform}.pk-k:not(:last-child) .pk-kipp{will-change:auto}.pk-k .card{cursor:pointer}.pk-k:nth-last-child(n+2){top:5px}.pk-k:nth-last-child(n+3){top:10px}.pk-k:nth-last-child(n+4){top:14px}
+.pk-kipp .back{animation:none}.pk-vor{position:absolute;inset:0}.pk-stapel.da .pk-vor,.pk-ak .pk-vor{visibility:hidden}.pk-stapel.da .pk-vor.auf,.pk-ak .pk-vor.auf{visibility:visible}
+.pk-k .back{box-shadow:0 0 0 1px #00000060,0 5px 0 #0009}.pk-k.s2:last-child .back{box-shadow:0 0 0 3px #8fc4ee,0 0 24px 6px #8fc4eeaa}.pk-k.s3:last-child .back{box-shadow:0 0 0 4px #a765e6,0 0 34px 12px #a765e6bb}.pk-k.s4:last-child .back{box-shadow:0 0 0 4px #ffd678,0 0 44px 16px #ff8a3a}.pk-k:is(.s5,.s7):last-child .back{box-shadow:0 0 0 4px #ffd678,0 0 44px 16px #ff8a3a}
+.dran .pk-kipp{animation:pk-w1 2.4s infinite}.dran.s2 .pk-kipp{animation:pk-w2 1.5s infinite}.dran.s3 .pk-kipp{animation:pk-w2 .8s infinite}.dran.s4 .pk-kipp,.dran.s5 .pk-kipp,.dran.s7 .pk-kipp{animation:pk-w3 .5s infinite}
+@keyframes pk-w1{0%,60%,100%{transform:none}70%{transform:rotate(-1.6deg) translateY(-3px)}80%{transform:rotate(1.6deg)}90%{transform:rotate(-.8deg)}}@keyframes pk-w2{0%,40%,100%{transform:none}50%{transform:rotate(-3deg) translateY(-6px) scale(1.02)}62%{transform:rotate(3deg) translateY(-6px) scale(1.03)}74%{transform:rotate(-2.4deg)}86%{transform:rotate(1.4deg)}}@keyframes pk-w3{0%,100%{transform:rotate(-2.6deg) scale(1.03)}25%{transform:rotate(2.8deg) translate(3px,-4px) scale(1.04)}50%{transform:rotate(-2deg) translate(-3px,2px) scale(1.02)}75%{transform:rotate(3deg) translate(2px,3px) scale(1.05)}}
+.pk-name{position:absolute;z-index:3;left:0;right:0;top:calc(var(--gy) + var(--gw)*.7 + 16px);display:grid;justify-items:center;gap:6px;pointer-events:none}.pk-name b{font:900 clamp(28px,6vw,40px)/1 var(--got);color:#fff;-webkit-text-stroke:7px var(--k);paint-order:stroke fill}.pk-name>span{display:flex;gap:8px}
+.pk-st{font:700 18px/1 Grenze,serif;font-style:normal;padding:4px 12px 6px;border-radius:3px;color:var(--k);background:#5fcfb8;box-shadow:0 0 0 3px var(--k)}.pk-st.s2{background:#8fc4ee}.pk-st.s3{background:#a765e6;color:#fff}.pk-st.s4{background:#f0bd4d}.pk-st.s5{background:#150c10;color:#ff3d2e;box-shadow:0 0 0 3px #ff3d2e}
+.pk-stempel{position:absolute;left:-14%;right:-14%;top:38%;text-align:center;font:900 calc(var(--cw)*.25)/1 var(--got);padding:.1em 0 .22em;background:#c1222f;color:#fff;box-shadow:0 0 0 5px var(--k);border-radius:4px;transform:rotate(-13deg);visibility:visible}
+.pk-plus{position:absolute;z-index:44;font:900 clamp(60px,15vw,104px)/.85 var(--got);color:#ffce5c;-webkit-text-stroke:9px var(--k);paint-order:stroke fill;text-align:center;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)}.pk-plus em{display:block;font:700 .36em/1.1 Grenze,serif;color:var(--b)}
+.pk-ablage{position:absolute;z-index:2;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:9px;--cw:var(--kl);pointer-events:none}.pk-slot .card,.pk-slot{width:var(--kl)}
+.pk-leer{font:900 44px/1 var(--got);-webkit-text-stroke:8px var(--k);paint-order:stroke fill}.pk-fuss .pk-summe{font-size:19px;color:#ffdf9a}
+.pk-st.s7{background:#0a1a34;color:#6ff0ff;box-shadow:0 0 0 3px #6ff0ff}
+/* Karten im Raster am Ende */
+.pk-fan{z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:14px 18px;--cw:140px}
+.pk-platz{position:relative;width:var(--cw);display:grid;justify-items:center;gap:8px}.pk-platz>.card{will-change:transform;cursor:pointer}
+.pk-platz>small{height:44px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 17px/1.1 Grenze,serif;white-space:nowrap;text-shadow:0 0 5px #0a0507,0 0 5px #0a0507}
+.pk-platz .neu1,.pk-platz .dopp{margin:0;text-shadow:none;padding:0 8px 2px;border-radius:3px}.pk-platz .neu1{color:var(--k);background:#5fcfb8}
+.waehl .pk-platz{animation:pk-lock 2.4s infinite ease-in-out}.waehl .pk-platz:nth-child(2){animation-delay:.22s}.waehl .pk-platz:nth-child(3){animation-delay:.44s}.waehl .pk-platz:nth-child(4){animation-delay:.66s}@keyframes pk-lock{0%,40%,100%{transform:none}18%{transform:translateY(-9px)}}
+.pk-flug{position:fixed!important;left:-14px;top:-6px;width:28px;z-index:40!important;pointer-events:none;will-change:transform}
+.pk-opfer{z-index:4;--cw:min(50vw,260px,32vh)}
+/* Großer Auftritt */
+.pk-welt>.pk-auftritt{position:absolute;inset:0;z-index:20;display:grid;place-items:center}.pk-auftritt>*{grid-area:1/1}.pk-nacht{position:absolute;inset:-20%;background:#0b0507}.s5 .pk-nacht{background:#060203}
+.pk-ab{position:relative;display:grid;justify-items:center;gap:20px;--cw:min(66vw,370px,42vh)}
+.pk-ak{position:relative;will-change:transform}.pk-ak .back{box-shadow:0 0 0 4px #ffd678}.pk-spr{position:absolute;inset:-3px;border-radius:calc(var(--cw)*.07);overflow:hidden}.pk-spr img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+/* Vermacht: unter der ersten Rückseite steckt eine schwarze */
+.pk-scherbe{position:absolute;inset:0;pointer-events:none;will-change:transform;z-index:2}.rot .back,.pk-scherbe.rot .back{background-blend-mode:multiply;background-color:#e0202c;border-color:#ff3d2e;box-shadow:0 0 0 4px #150c10,0 0 0 7px #ff3d2e}.pk-ak.rot .pk-scherbe:not(.rot) .back{background-blend-mode:normal;border-color:var(--b);box-shadow:0 0 0 4px #ffd678}
+.pk-leg{margin:0;opacity:0;font:900 34px/1 var(--got);color:var(--k);background:#ffd678;padding:5px 22px 10px;border-radius:3px;box-shadow:0 0 0 4px var(--k)}.pk-leg{margin-bottom:12px}.s5 .pk-leg{font-size:44px;background:#150c10;color:#ff3d2e;box-shadow:0 0 0 4px #ff3d2e,0 0 0 9px #150c10}
+.pk-at{opacity:0;max-width:min(92vw,560px)}.pk-at h2{font-size:min(92px,13vw,calc(150vw/var(--len)))!important;white-space:nowrap;line-height:.95;background:none!important;padding:0!important;margin:0 auto!important;color:#ffd678;-webkit-text-stroke:10px var(--k);paint-order:stroke fill}.s5 .pk-at h2{color:#ffe9dc}.pk-at p{margin:8px auto 0;width:fit-content;font-size:21px;font-weight:600;line-height:1.25;padding:6px 16px 9px;background:#0b0507;border-radius:3px}
+.pk-at .pk-erbe{display:flex;align-items:center;gap:12px;width:fit-content;margin:10px auto 0;padding:7px 16px 8px 10px;text-align:left;background:#150c10;border-radius:3px;box-shadow:0 0 0 3px #ff3d2e}.pk-erbe img{width:58px;height:58px;object-fit:contain}.pk-erbe p{margin:0;padding:0;min-height:0;background:none;font-size:18px}.pk-erbe b{display:block;color:#ff8a70}
+/* Das Schild steht vor dem Schein der Karte */
+.pk-leg,.pk-at{position:relative;z-index:3}
+/* Mythisch: Eisblau auf Tiefblau */
+.kalt>.pk-blitz{background:#dcf6ff}
+.s7 .pk-nacht{background:#04081a}.eis .back,.pk-scherbe.eis .back{background-blend-mode:multiply;background-color:#49b4ee;border-color:#6ff0ff;box-shadow:0 0 0 4px #6ff0ff}
+.s7 .pk-leg{font-size:40px;background:#0a1a34;color:#6ff0ff;box-shadow:0 0 0 4px #6ff0ff,0 0 0 9px #0a1a34}.s7 .pk-at h2{color:#c9f8ff}.pk-at .pk-schlaf{padding:8px 18px 11px;background:#0a1a34;box-shadow:0 0 0 3px #6ff0ff;text-align:center}.pk-schlaf p{font-size:19px}.pk-schlaf b{color:#6ff0ff;font-size:21px}
+@media(max-width:480px){.pk-kopf{padding:10px 8px 0;min-height:62px}.pk-kopf h2{font-size:30px!important;padding:0 4px!important}.pk-spaene{font-size:19px;padding:4px 9px 6px 6px;gap:4px}.pk-spaene img{width:26px}.pk-fuss{flex-wrap:wrap;gap:8px}.pk-stueck{width:60px;left:-30px;top:-30px}}
+@media(max-height:560px){.pk-kopf{min-height:44px;padding-top:6px}.pk-kopf h2{font-size:26px!important}.pk-fuss{min-height:54px;padding:2px 14px 8px}.pk-fuss button{min-height:44px;font-size:18px}.pk-pack{width:min(40vw,42vh)}.pk-ab{grid-template-columns:auto auto;gap:6px 34px;align-items:center;--cw:46vh}.pk-leg{grid-column:2;align-self:end}.pk-ak{grid-column:1;grid-row:1/3}.pk-at{grid-column:2;align-self:start;max-width:46vw}.pk-at h2{font-size:min(46px,calc(80vw/var(--len)))!important}}
+.quer .pk-name{left:calc(50% + var(--gw)*.5 + 22px);right:8px;top:calc(var(--gy) - 40px);justify-items:start;text-align:left}.quer .pk-ablage{right:calc(50% + var(--gw)*.5 + 16px);left:8px;bottom:auto;top:0;height:100%;flex-wrap:wrap;align-content:center;justify-content:flex-end}
+@media(prefers-reduced-motion:reduce){.pk *,.pk-vorn::after{animation:none!important}}
+/* Regal: gleiche Packs, neues Seitenverhältnis */
+.ware img{aspect-ratio:120/170;max-width:210px}
+
+.pk-stapel.da .pk-vor:not(.auf) *,.pk-ak .pk-vor:not(.auf) *{animation:none!important;will-change:auto!important}
+
+/* Haupt-Thread: Der Schein seltener Karten verdeckte im Fund den Namen darunter */
+.pk-platz>small{position:relative;z-index:7}.pk-platz>.card:is(.st-4,.st-5,.st-6,.st-7)+small{margin-top:9px}
+.pk.offen .pk-kopf{position:relative;z-index:8}
+.pk-platz:nth-child(1),.pk-platz:nth-child(2){position:relative;z-index:2}
