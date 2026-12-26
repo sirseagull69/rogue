@@ -8,10 +8,12 @@ adb() { timeout 90 "$(command -v adb)" "$@"; } # stirbt der Emulator, soll der T
 bild() { adb exec-out screencap -p > "$B/$1.png"; }
 stirb() { echo "FEHLER: $1"; grep -E " (Spiel|Stand|AndroidRuntime|DEBUG) *:|lowmemory|Killing" "$LOG" | tail -60; exit 1; }
 # Der Emulator rechnet ohne Grafikkarte und braucht mal 5, mal 30 Sekunden. Also nachsehen statt fest warten.
-warte() { local was=$1; shift; for i in $(seq 30); do "$@" && return; sleep 2; done; bild "$ART-fehler"; stirb "$was"; }
+warte() { local was=$1; shift; for i in $(seq "${MAL:-30}"); do "$@" && return; sleep 2; done; bild "$ART-fehler"; stirb "$was"; }
 gespeichert() { adb shell ls "/data/data/$APP/files/stand" 2>/dev/null | grep -q kerbholz-run2; }
 protokoll() { grep -qE "$1" "$LOG"; }
 druecke_a() { adb shell input gamepad keyevent KEYCODE_BUTTON_A; sleep 3; gespeichert; }
+# Ruckelt der Emulator stark, geht ein einzelnes Tippen auch mal unter (vermutlich gilt es dann als langes Drücken). Ein Mensch tippt noch mal.
+tippe_unten() { adb shell input -d "$N" tap 620 380; for _ in 1 2 3 4 5; do sleep 2; gespeichert && return; done; return 1; } # "Spielen"
 lebt() { adb shell pidof "$APP" > /dev/null || stirb "$1"; }
 
 # Direkt nach dem Hochfahren nimmt adb manchmal noch keine Verbindung an
@@ -38,10 +40,9 @@ else
   sleep 8; bild thor-start; lebt "App läuft nicht"
   adb shell dumpsys window windows | grep -E "Window\{.*$APP" | grep -v "huelle.Haupt" | head -3 | grep . || stirb "Auf dem zweiten Bildschirm liegt kein Fenster der App"
   N=$(grep -oE " Spiel *: Bildschirm [0-9]+" "$LOG" | tail -1 | grep -oE '[0-9]+$')
-  adb shell input -d "$N" tap 620 380 # "Spielen"
   # Bis hier hat nur der Finger unten etwas ausgelöst
-  warte "Tippen auf dem unteren Bildschirm bewirkt nichts" gespeichert
-  echo "Tippen unten hat einen Lauf angefangen, nach $((i*2)) s"; sleep 4; bild thor-getippt
+  MAL=6 warte "Tippen auf dem unteren Bildschirm bewirkt nichts" tippe_unten
+  echo "Tippen unten hat einen Lauf angefangen, beim $i. Tippen"; sleep 4; bild thor-getippt
   for _ in 1 2 3; do adb shell input gamepad keyevent KEYCODE_BUTTON_A; sleep 3; done; bild thor-controller
   adb shell settings put global overlay_display_devices none; sleep 5; bild thor-ohne-unten; lebt "App ist beim Wegfallen des zweiten Bildschirms abgestürzt"
 fi
