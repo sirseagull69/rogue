@@ -29,7 +29,10 @@ else
   grep -E " Spiel *: Bildschirm" "$LOG" || stirb "App sieht keinen zweiten Bildschirm"
   adb shell dumpsys window windows | grep -E "Window\{.*$APP" | grep -v "huelle.Haupt" | head -3 | grep . || stirb "Auf dem zweiten Bildschirm liegt kein Fenster der App"
   N=$(grep -oE " Spiel *: Bildschirm [0-9]+" "$LOG" | tail -1 | grep -oE '[0-9]+$')
-  adb shell input -d "$N" tap 620 380; sleep 5; bild thor-getippt
+  adb shell input -d "$N" tap 620 380 # "Spielen"
+  # Der Emulator rechnet ohne Grafikkarte und braucht manchmal lange. Bis hier hat nur der Finger unten etwas ausgelöst.
+  for i in $(seq 20); do adb shell ls "/data/data/$APP/files/stand" 2>/dev/null | grep -q kerbholz-run2 && break; [ "$i" != 20 ] || { bild thor-getippt; stirb "Tippen auf dem unteren Bildschirm bewirkt nichts"; }; sleep 2; done
+  echo "Tippen unten hat einen Lauf angefangen, nach $((i*2)) s"; sleep 4; bild thor-getippt
   for _ in 1 2 3; do adb shell input gamepad keyevent KEYCODE_BUTTON_A; sleep 3; done; bild thor-controller
   adb shell settings put global overlay_display_devices none; sleep 5; bild thor-ohne-unten; lebt "App ist beim Wegfallen des zweiten Bildschirms abgestürzt"
 fi
