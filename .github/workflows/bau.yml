@@ -48,11 +48,41 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon && mkdir -p ../fertig && cp app/build/outputs/apk/release/app-release.apk ../fertig/spiel.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: fertig/spiel.apk }
+
+  vorschau:
+    name: Vorschau zum Herunterladen
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: werkzeug }
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - run: bash werkzeug/bereitstellen.sh vorschau spiel.apk
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+
+  emulator:
+    name: Auf Android (${{ matrix.art }}, ${{ matrix.gpu }})
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write }
+    strategy:
+      fail-fast: false
+      matrix:
+        art: [handy, zwei]
+        gpu: [swiftshader_indirect, swangle_indirect, guest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
       - name: Emulator beschleunigen
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Auf Android starten
+      - name: Starten und anspielen
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -61,40 +91,23 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: false
-          script: bash tests/android.sh fertig/spiel.apk handy
-      - name: Mit zwei Bildschirmen starten wie auf dem AYN Thor
-        if: ${{ !cancelled() }}
-        timeout-minutes: 12
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          ram-size: 4096M
-          disable-animations: false
-          script: bash tests/android.sh fertig/spiel.apk zwei
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: bilder, path: test-bilder }
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tests/android.sh spiel.apk ${{ matrix.art }}
+      # Bilder und Protokoll zum Nachsehen neben die Vorschau legen
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        run: cd test-bilder && for f in *; do mv "$f" "${{ matrix.gpu }}-$f"; done; cd .. && bash werkzeug/bereitstellen.sh vorschau-bilder test-bilder/*
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
 
   veroeffentlichen:
-    name: APK zum Herunterladen
-    # main: nur wenn alles geklappt hat, als "test". Pull Requests: immer als "vorschau", mit den Bildern aus dem Emulator zum Nachsehen.
-    if: ${{ !cancelled() && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.ref == 'refs/heads/main' && needs.spiel.result == 'success' && needs.apk.result == 'success') }}
-    needs: [spiel, apk]
+    name: Testfassung zum Herunterladen
+    if: github.ref == 'refs/heads/main'
+    needs: [spiel, apk, emulator]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: werkzeug }
       - uses: actions/download-artifact@v4
-        with: { merge-multiple: true }
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          MARKE: ${{ github.event_name == 'pull_request' && 'vorschau' || 'test' }}
-          STAND: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          ls -la
-          [ "$MARKE" = vorschau ] || rm -f ./*.png ./*.txt
-          gh release delete "$MARKE" --yes --cleanup-tag || true
-          gh release create "$MARKE" * --prerelease --target "$STAND" --title "Fassung ${{ github.run_number }} ($MARKE)" --notes "Auf dem Handy oder dem AYN Thor spiel.apk antippen und installieren."
+        with: { name: apk }
+      - run: bash werkzeug/bereitstellen.sh test spiel.apk
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
